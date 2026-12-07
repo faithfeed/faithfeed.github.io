@@ -40,6 +40,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
 .savedbtn{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;display:grid;place-items:center;pointer-events:auto}
 .savedbtn svg{width:24px;height:24px}
 .bellbtn{right:auto;left:max(10px,env(safe-area-inset-left))}
+.findbtn{right:calc(max(10px,env(safe-area-inset-right)) + 44px)}
+@media (max-width:430px){.tab{padding:0 9px}}
 </style>
 <header class="top">
   <div class="tabs" role="tablist" aria-label="Feed">
@@ -47,6 +49,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
     <button class="tab" role="tab" id="tab-r" aria-selected="false">Random</button>
   </div>
   <button class="savedbtn bellbtn" id="openDaily" aria-label="Daily verse reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+  <button class="savedbtn findbtn" id="openFind" aria-label="Find a verse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   <button class="savedbtn" id="openSaved" aria-label="Saved verses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg></button>
 </header>
 
@@ -127,6 +130,18 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
 .dl-row{display:flex;align-items:center;gap:12px;min-height:48px;font:500 17px Figtree,sans-serif;border-bottom:1px solid var(--line)}
 .dl-row input[type=checkbox]{width:22px;height:22px;accent-color:#b8902f}
 .dl-row input[type=time]{font:500 17px Figtree,sans-serif;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}
+.sr-form{display:flex;gap:8px;position:sticky;top:-14px;margin:-14px -22px 0;padding:14px 22px 12px;background:var(--sheet);z-index:2}
+.sr-form input{flex:1;min-height:48px;font:500 17px Figtree,sans-serif;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit}
+.sr-go{min-height:48px;padding:0 18px;border-radius:12px;background:#b8902f;color:#14100a;font:600 16px Figtree,sans-serif}
+.sr-msg{font:400 14px/1.5 Figtree,sans-serif;color:var(--sheet-mute);margin:2px 0 6px}
+.sr-msg.err{color:#c0583a}
+.sr-h{font:600 12px Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--sheet-mute);margin:16px 0 8px}
+.sr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+.sr-grid.ch{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+.sr-grid button{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:500 15px/1.2 Figtree,sans-serif;text-align:left}
+.sr-grid.ch button{text-align:center}
+.sr-back{min-height:44px;font:600 15px Figtree,sans-serif;color:#b8902f}
+.sh-body p[data-v]{cursor:pointer}
 .dl-save{margin-top:18px;min-height:48px;width:100%;border-radius:14px;background:#b8902f;color:#14100a;font:600 17px Figtree,sans-serif}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 66px);z-index:40;transform:translate(-50%,-10px);opacity:0;background:rgba(20,16,12,.92);color:#f6efe1;padding:10px 16px;border-radius:999px;font-size:14px;transition:.25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;border-radius:18px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -401,7 +416,8 @@ document.addEventListener("click",async e=>{
   else lastTap=now;
 });
 
-function openSheet(title,sub,html){$("shTitle").innerHTML=esc(title)+(sub?"<small>"+esc(sub)+"</small>":"");$("shBody").innerHTML=html;$("shBody").scrollTop=0;$("sheet").classList.add("show");$("scrim").classList.add("show");$("shClose").focus()}
+let chCtx=null;
+function openSheet(title,sub,html){chCtx=null;$("shTitle").innerHTML=esc(title)+(sub?"<small>"+esc(sub)+"</small>":"");$("shBody").innerHTML=html;$("shBody").scrollTop=0;$("sheet").classList.add("show");$("scrim").classList.add("show");$("shClose").focus()}
 function closeSheet(){$("sheet").classList.remove("show");$("scrim").classList.remove("show")}
 $("shClose").addEventListener("click",closeSheet);$("scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{
@@ -418,17 +434,18 @@ async function openChapter(card){
     let map=null;try{map=await modBook(ver,r.mi)}catch(e){}
     const ch=map&&map[r.mc];if(!ch){$("shBody").innerHTML="<p class='empty'>Couldn't open this chapter right now.</p>";return}
     const hl=new Set(r.vs.map(x=>x[0]));
-    $("shBody").innerHTML=Object.keys(ch).map(Number).sort((a,b)=>a-b).map(v=>{const h=hl.has(v);return "<p"+(h?" class='hlp'":"")+"><sup>"+v+"</sup>"+(h?"<mark>"+esc(ch[v])+"</mark>":esc(ch[v]))+"</p>"}).join("");
+    $("shBody").innerHTML=Object.keys(ch).map(Number).sort((a,b)=>a-b).map(v=>{const h=hl.has(v);return "<p data-v='"+v+"'"+(h?" class='hlp'":"")+"><sup>"+v+"</sup>"+(h?"<mark>"+esc(ch[v])+"</mark>":esc(ch[v]))+"</p>"}).join("");
+    chCtx={k:"m",t:{mi:r.mi,bi:it.b,dr:false},c:r.mc};
     const h=$("shBody").querySelector(".hlp");if(h)$("shBody").scrollTop=h.offsetTop-$("shBody").offsetTop-40;
     return;
   }
   const title=(n==="Psalms"?"Psalm ":n+" ")+it.c;
   if(!BIBLE){openSheet(title,"","<p class='empty'>Opening the chapter…</p>");try{await loadBible()}catch(e){$("shBody").innerHTML="<p class='empty'>Couldn't open the full Bible right now.</p>";return}}
   const ch=BIBLE.books[it.b].c.find(x=>x[0]===it.c);
-  const html=ch[2].map((t,i)=>{if(!t)return "";const v=ch[1]+i;const hl=v>=it.v1&&v<=it.v2;return "<p"+(hl?" class='hlp'":"")+"><sup>"+v+"</sup>"+(hl?"<mark>"+esc(t)+"</mark>":esc(t))+"</p>"}).join("");
+  const html=ch[2].map((t,i)=>{if(!t)return "";const v=ch[1]+i;const hl=v>=it.v1&&v<=it.v2;return "<p data-v='"+v+"'"+(hl?" class='hlp'":"")+"><sup>"+v+"</sup>"+(hl?"<mark>"+esc(t)+"</mark>":esc(t))+"</p>"}).join("");
   const m=BOOKS[it.b][1],hc=heb(it.c);
   const sub=n==="Psalms"?(hc!==String(it.c)?"Douay-Rheims · Psalm "+hc+" in most modern Bibles":"Douay-Rheims"):(m?"Douay-Rheims · "+m+" "+it.c+" in most modern Bibles":"Douay-Rheims");
-  openSheet(title,sub,html);
+  openSheet(title,sub,html);chCtx={k:"d",bi:it.b,c:it.c};
   const h=$("shBody").querySelector(".hlp");if(h)$("shBody").scrollTop=h.offsetTop-$("shBody").offsetTop-40;
 }
 $("openSaved").addEventListener("click",()=>{
@@ -511,6 +528,130 @@ if(isNative()){
   if(daily.on)scheduleDaily().catch(()=>{});
   try{window.Capacitor.Plugins.LocalNotifications.addListener("localNotificationActionPerformed",ev=>{const i=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.i;if(i!=null){setMode("c");insertCard(curItem(i))}})}catch(e){}
 }
+
+/* ---------- find a verse: book, chapter and verse ---------- */
+const NT0=BOOKS.findIndex(b=>b[0]==="Matthew");
+const norm=s=>String(s).toLowerCase().replace(/\b(third|iii)\b/g,"3").replace(/\b(second|ii)\b/g,"2").replace(/\b(first|i)\b/g,"1").replace(/[^a-z0-9]/g,"");
+const NAMES=[];
+function addName(s,t){const k=norm(s);if(k&&!NAMES.some(x=>x[0]===k))NAMES.push([k,t])}
+function tgtOf(bi){const mi=modIdx(bi);return {mi,bi,dr:mi<0}}
+MOD.forEach((n,mi)=>{const bi=BOOKS.findIndex((b,i)=>modIdx(i)===mi);if(bi>=0)addName(n,{mi,bi,dr:false})});
+BOOKS.forEach((b,bi)=>{if(/\(/.test(b[0]))return;const mi=modIdx(bi);addName(b[0],{mi,bi,dr:true});if(b[1]&&mi<0)addName(b[1],{mi,bi,dr:true})});
+const ALIAS={mt:"Matthew",matt:"Matthew",mk:"Mark",mrk:"Mark",lk:"Luke",jn:"John",jhn:"John",gn:"Genesis",ex:"Exodus",lv:"Leviticus",nm:"Numbers",dt:"Deuteronomy",jdg:"Judges",jb:"Job",ps:"Psalms",psa:"Psalms",pss:"Psalms",psalm:"Psalms",prv:"Proverbs",qoh:"Ecclesiastes",qoheleth:"Ecclesiastes",sos:"Song of Songs",ss:"Song of Songs","song of solomon":"Song of Songs",canticles:"Song of Songs",ez:"Ezekiel",ezk:"Ezekiel",dn:"Daniel",jl:"Joel",jnh:"Jonah",hb:"Habakkuk",zp:"Zephaniah",hg:"Haggai",zc:"Zechariah",rm:"Romans",php:"Philippians",phm:"Philemon",phlm:"Philemon",jas:"James",jm:"James",rv:"Revelation",rev:"Revelation",revelations:"Revelation",apoc:"Revelation",sir:"Sirach",ecclus:"Sirach",wis:"Wisdom","wisdom of solomon":"Wisdom",tob:"Tobit",jdt:"Judith","1 macc":"1 Maccabees","2 macc":"2 Maccabees","1 mac":"1 Maccabees","2 mac":"2 Maccabees","1 kgs":"1 Kings","2 kgs":"2 Kings","1 sm":"1 Samuel","2 sm":"2 Samuel"};
+for(const a in ALIAS){const e=NAMES.find(x=>x[0]===norm(ALIAS[a]));if(e)addName(a,e[1])}
+function findBook(s){const k=norm(s);if(!k)return null;const ex=NAMES.find(x=>x[0]===k);if(ex)return ex[1];if(k.length<2)return null;const pre=NAMES.find(x=>x[0].startsWith(k));return pre?pre[1]:null}
+function tname(t){return t.mi>=0&&!t.dr?MOD[t.mi]:(BOOKS[t.bi][1]&&modIdx(t.bi)<0?BOOKS[t.bi][1]:BOOKS[t.bi][0])}
+function parseRef(q){
+  q=String(q).replace(/[–—]/g,"-").replace(/\s+/g," ").trim();
+  const m=q.match(/^((?:[1-3]|iii|ii|i)\s*)?([a-z][a-z .']*?)\.?\s*(?:(\d+)(?:\s*[:.,\s]\s*(\d+)(?:\s*-\s*(\d+)(?:\s*:\s*(\d+))?)?)?)?\s*$/i);
+  if(!m)return null;
+  const t=findBook((m[1]||"")+m[2]);if(!t)return null;
+  let c=m[3]?+m[3]:null,v1=m[4]?+m[4]:null,v2=m[5]?+m[5]:v1;
+  if(m[6])v2=null; /* a range into the next chapter: stop at the end of this one */
+  return {t,c,v1,v2};
+}
+async function modMap(mi){for(const v of [DEFV,"kjv"]){try{const m=await modBook(v,mi);if(m&&Object.keys(m).length)return {m,v}}catch(e){}}return null}
+const INV={};
+function invIdx(t){
+  if(INV[t.mi])return INV[t.mi];
+  INV[t.mi]=(async()=>{
+    await loadBible();const mm=await modMap(t.mi);if(!mm)return null;
+    const idx={};
+    for(const ch of BIBLE.books[t.bi].c)for(let i=0;i<ch[2].length;i++){if(!ch[2][i])continue;const v=ch[1]+i;const [c2,v2]=await mapRef(t.bi,ch[0],v,mm.m);idx[c2+":"+v2]=[ch[0],v]}
+    return idx;
+  })();
+  INV[t.mi].catch(()=>{delete INV[t.mi]});return INV[t.mi];
+}
+function drItem(bi,c,v1,v2){
+  const ch=BIBLE.books[bi].c.find(x=>x[0]===c);if(!ch)return null;
+  const last=ch[1]+ch[2].length-1;v1=Math.max(v1,ch[1]);v2=Math.min(v2==null?last:v2,last);if(v1>last||v2<v1)return null;
+  const vs=ch[2].slice(v1-ch[1],v2-ch[1]+1).map(x=>x||"");if(!vs.some(Boolean))return null;
+  return {b:bi,c,v1,v2,t:"",vs};
+}
+async function itemFor(t,c,v1,v2){
+  await loadBible();let it=null;
+  if(!t.dr&&t.mi>=0){
+    let idx=null;try{idx=await invIdx(t)}catch(e){}
+    const a=idx&&idx[c+":"+v1];
+    if(a){let z=null;for(let v=v2==null?v1+175:v2;v>=v1&&!z;v--)z=idx[c+":"+v];if(!z||z[0]!==a[0])z=[a[0],v2==null?null:drLen(t.bi,a[0])];if(z[1]!=null&&z[1]<a[1])z=a;it=drItem(t.bi,a[0],a[1],z[1])}
+  }
+  return it||drItem(t.bi,c,v1,v2);
+}
+async function chaptersOf(t){
+  await loadBible();const set=new Set(BIBLE.books[t.bi].c.map(x=>x[0]));
+  if(!t.dr&&t.mi>=0){const mm=await modMap(t.mi);if(mm){if(BOOKS[t.bi][0]==="Psalms")set.clear();Object.keys(mm.m).forEach(k=>set.add(+k))}}
+  return [...set].sort((a,b)=>a-b);
+}
+function srBooks(){
+  const btn=bi=>"<button data-bk='"+bi+"'>"+esc(tname(tgtOf(bi)))+"</button>";
+  const ot=[],nt=[];BOOKS.forEach((b,bi)=>{if(/\(/.test(b[0]))return;(bi<NT0?ot:nt).push(btn(bi))});
+  return "<div class='sr-h'>Old Testament</div><div class='sr-grid'>"+ot.join("")+"</div><div class='sr-h'>New Testament</div><div class='sr-grid'>"+nt.join("")+"</div>";
+}
+let srT=null;
+function openFind(){
+  openSheet("Find a verse","Type a reference or pick a book","<form class='sr-form' id='srForm' autocomplete='off'><input id='srIn' type='search' enterkeyhint='go' placeholder='John 3:16, Psalm 23, Rom 8:28-39' aria-label='Book, chapter and verse'><button class='sr-go' type='submit'>Go</button></form><div id='srOut'><p class='sr-msg' id='srMsg'></p>"+srBooks()+"</div>");
+  setTimeout(()=>{try{$("srIn").focus()}catch(e){}},320);
+}
+function srMsg(t,err){const m=$("srMsg");if(m){m.textContent=t;m.classList.toggle("err",!!err)}}
+async function showChapters(t){
+  srT=t;$("shTitle").innerHTML=esc(tname(t))+"<small>Pick a chapter</small>";
+  const out=$("srOut");out.innerHTML="<p class='sr-msg'>Opening…</p>";
+  let chs=[];try{chs=await chaptersOf(t)}catch(e){}
+  if(srT!==t)return;
+  out.innerHTML="<button class='sr-back' id='srBack'>‹ All books</button><p class='sr-msg' id='srMsg'></p><div class='sr-grid ch'>"+chs.map(c=>"<button data-ch='"+c+"'>"+c+"</button>").join("")+"</div>";
+}
+async function showChapter(t,c,hl){
+  const nm=tname(t),title=(nm==="Psalms"?"Psalm ":nm+" ")+c;
+  openSheet(title,"","<p class='empty'>Opening the chapter…</p>");
+  const H=hl?new Set(Array.from({length:hl[1]-hl[0]+1},(_,i)=>hl[0]+i)):new Set();
+  const row=(v,tx)=>{const h=H.has(v);return "<p data-v='"+v+"'"+(h?" class='hlp'":"")+"><sup>"+v+"</sup>"+(h?"<mark>"+esc(tx)+"</mark>":esc(tx))+"</p>"};
+  let html=null,sub="",ctx=null;
+  if(!t.dr&&t.mi>=0){const mm=await modMap(t.mi);const ch=mm&&mm.m[c];
+    if(ch){html=Object.keys(ch).map(Number).sort((a,b)=>a-b).map(v=>row(v,ch[v])).join("");sub=VNAME[mm.v];ctx={k:"m",t,c}}}
+  if(!html){try{await loadBible()}catch(e){$("shBody").innerHTML="<p class='empty'>Couldn't open this chapter right now.</p>";return}
+    const ch=BIBLE.books[t.bi].c.find(x=>x[0]===c);
+    if(!ch){$("shBody").innerHTML="<p class='empty'>"+esc(nm)+" doesn't have a chapter "+c+".</p>";return}
+    html=ch[2].map((tx,i)=>tx?row(ch[1]+i,tx):"").join("");sub="Douay-Rheims";ctx={k:"d",bi:t.bi,c}}
+  $("shTitle").innerHTML=esc(title)+"<small>"+esc(sub)+" · tap a verse to make it a card</small>";
+  $("shBody").innerHTML=html;chCtx=ctx;
+  const h=$("shBody").querySelector(".hlp");$("shBody").scrollTop=h?h.offsetTop-$("shBody").offsetTop-40:0;
+}
+async function goVerse(t,c,v1,v2){
+  if(v2-v1>=10)return showChapter(t,c,[v1,v2]);
+  let it=null;try{it=await itemFor(t,c,v1,v2)}catch(e){}
+  if(!it){toast("Couldn't find "+tname(t)+" "+c+":"+v1);return false}
+  closeSheet();insertCard(it);return true;
+}
+async function runFind(q){
+  const r=parseRef(q);
+  if(!r){srMsg("I couldn't find that book. Try something like John 3:16 or Psalm 23.",true);return}
+  const {t}=r;let {c,v1,v2}=r;
+  if(c==null)return showChapters(t);
+  if(v1==null){let chs=[];try{chs=await chaptersOf(t)}catch(e){}
+    if(chs.length===1&&!chs.includes(c)){v1=c;v2=c;c=chs[0]}else return showChapter(t,c)}
+  if(v2==null)return showChapter(t,c,[v1,v1+200]);
+  if(v2<v1)v2=v1;
+  srMsg("Opening…");
+  const ok=await goVerse(t,c,v1,v2);if(ok===false)srMsg("I couldn't find "+tname(t)+" "+c+":"+v1+". Check the chapter and verse.",true);
+}
+$("openFind").addEventListener("click",openFind);
+$("sheet").addEventListener("submit",e=>{if(e.target.id!=="srForm")return;e.preventDefault();const q=$("srIn").value;if(q.trim()){try{$("srIn").blur()}catch(_){}runFind(q)}});
+$("sheet").addEventListener("input",e=>{
+  if(e.target.id!=="srIn")return;const q=e.target.value.trim(),out=$("srOut");if(!out||!out.querySelector("[data-bk]"))return;
+  const k=norm(q.replace(/\s*\d+([:.\s-]\d*)*\s*$/,"").replace(/^(\d)\s*/,"$1"));
+  out.querySelectorAll("[data-bk]").forEach(b=>{const n=norm(b.textContent),dn=norm(BOOKS[+b.dataset.bk][0]);b.hidden=!!k&&!/\d\s*\d|:\d/.test(q)&&!(n.startsWith(k)||dn.startsWith(k)||NAMES.some(x=>x[0].startsWith(k)&&x[1].bi===+b.dataset.bk))});
+  out.querySelectorAll(".sr-h").forEach(h=>{const g=h.nextElementSibling;h.hidden=g.querySelectorAll("button:not([hidden])").length===0});
+  srMsg("");
+});
+$("shBody").addEventListener("click",e=>{
+  const bk=e.target.closest("[data-bk]");if(bk){showChapters(tgtOf(+bk.dataset.bk));return}
+  const cb=e.target.closest("[data-ch]");if(cb&&srT){showChapter(srT,+cb.dataset.ch);return}
+  if(e.target.closest("#srBack")){openFind();return}
+  const p=e.target.closest("p[data-v]");
+  if(p&&chCtx){const v=+p.dataset.v,x=chCtx;
+    if(x.k==="m")goVerse(x.t,x.c,v,v);
+    else{const it=drItem(x.bi,x.c,v,v);if(it){closeSheet();insertCard(it)}}}
+});
 
 /* home-screen app: keep what you've viewed for offline use (works when hosted on your own site) */
 try{if("serviceWorker" in navigator&&window.top===window&&!isNative()&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
