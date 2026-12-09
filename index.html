@@ -141,6 +141,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
 .ts-row input{flex:1;accent-color:#b8902f;min-height:44px}
 .ts-prev{font:500 calc(22px * var(--ts,1))/1.35 "Cormorant Garamond",serif;margin:6px 0 22px!important;padding:12px 14px;border-radius:12px;background:var(--hl)}
 .sr-grid.tp button{text-align:center}
+.vx-sel{width:100%;min-height:46px;font:500 16px Figtree,sans-serif;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit}
+.vx-r{width:100%;accent-color:#b8902f;min-height:36px}
+#vxTry{display:flex;align-items:center;justify-content:center;gap:8px}#vxTry svg{width:20px;height:20px}#vxTry.on{background:#b8902f;color:#14100a}
 .vact{display:flex;gap:8px;margin:-2px 0 12px}
 .vact button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font:600 14px Figtree,sans-serif;color:var(--sheet-ink);background:var(--sheet)}
 .vact button:first-child{background:#b8902f;border-color:#b8902f;color:#14100a}
@@ -817,8 +820,18 @@ $("shBody").addEventListener("click",e=>{
 
 /* ---------- read aloud ---------- */
 const speak={el:null,run:0,btn:null};
-function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));return vs.find(v=>/premium|enhanced/i.test(v.name)&&/US/i.test(v.lang))||vs.find(v=>/samantha|ava|allison|daniel|karen/i.test(v.name))||vs.find(v=>/US/i.test(v.lang))||vs[0]||null}catch(e){return null}}
-try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+let vox=store.get("ff-voice",{name:"",pitch:.85,rate:.9});
+const MALE=/\b(daniel|aaron|arthur|fred|alex|evan|nathan|tom|reed|rishi|gordon|oliver|lee|eddy|rocko|ralph|grandpa|jamie|james|male)\b/i;
+function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){return []}}
+function pickVoice(){const vs=enVoices();if(!vs.length)return null;
+  if(vox.name){const v=vs.find(x=>x.name===vox.name);if(v)return v}
+  const m=vs.filter(v=>MALE.test(v.name)&&!/grandpa|rocko|eddy|ralph/i.test(v.name));
+  return m.find(v=>/premium|enhanced/i.test(v.name))||m.find(v=>/US/i.test(v.lang))||m[0]||vs.find(v=>/US/i.test(v.lang))||vs[0]}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if($("vxSel"))fillVoices()}}catch(e){}
+function fillVoices(){const sel=$("vxSel");if(!sel)return;const vs=enVoices(),cur=pickVoice();
+  const lab=v=>v.name.replace(/\s*\(.*?\)\s*/g," ").trim()+(MALE.test(v.name)?" · male":"")+(/premium|enhanced/i.test(v.name)?" · best quality":"");
+  vs.sort((a,b)=>(MALE.test(b.name)-MALE.test(a.name))||a.name.localeCompare(b.name));
+  sel.innerHTML=vs.length?vs.map(v=>"<option value='"+esc(v.name)+"'"+(cur&&v.name===cur.name?" selected":"")+">"+esc(lab(v))+"</option>").join(""):"<option>Default voice</option>"}
 function stopSpeak(){speak.run++;try{speechSynthesis.cancel()}catch(e){}if(speak.btn){speak.btn.classList.remove("on");const s=speak.btn.querySelector("span");if(s&&speak.btn.dataset.l)s.textContent=speak.btn.dataset.l}speak.el=null;speak.btn=null}
 function speakParts(parts,el,btn,label){
   if(!("speechSynthesis" in window)){toast("Read aloud isn't available here");return}
@@ -826,7 +839,7 @@ function speakParts(parts,el,btn,label){
   const run=speak.run,voice=pickVoice();speak.el=el;speak.btn=btn;btn.classList.add("on");
   const s=btn.querySelector("span");if(s){btn.dataset.l=s.textContent;s.textContent=label||"Stop"}
   let i=0;const next=()=>{if(run!==speak.run)return;if(i>=parts.length){stopSpeak();return}
-    const u=new SpeechSynthesisUtterance(parts[i++]);u.rate=.9;u.lang=voice?voice.lang:"en-US";if(voice)u.voice=voice;u.onend=next;u.onerror=()=>{if(run===speak.run)stopSpeak()};speechSynthesis.speak(u)};
+    const u=new SpeechSynthesisUtterance(parts[i++]);u.rate=vox.rate;u.pitch=vox.pitch;u.lang=voice?voice.lang:"en-US";if(voice)u.voice=voice;u.onend=next;u.onerror=()=>{if(run===speak.run)stopSpeak()};speechSynthesis.speak(u)};
   next();
 }
 const sayRef=r=>r.replace(/^Psalm /,"Psalm ").replace(/(\d+):(\d+)/,"$1, verse $2").replace(/[–-](\d+)$/," through $1");
@@ -932,8 +945,17 @@ $("openSet").addEventListener("click",()=>{
    "<div class='set-h'>Text size <b id='tsVal'>"+Math.round(ts*100)+"%</b></div><div class='ts-row'><span style='font-size:15px'>A</span><input type='range' id='tsIn' min='0.8' max='1.35' step='0.05' value='"+ts+"' aria-label='Text size'><span style='font-size:24px'>A</span></div>"+
    "<p class='ts-prev' id='tsPrev'>The Lord is my shepherd; I shall lack nothing.</p>"+
    "<div class='set-h'>Appearance</div>"+seg("thSeg",[["dark","Dark"],["light","Light"],["auto","Match iPhone"]],theme)+
+   "<div class='set-h' style='margin-top:26px'>Read-aloud voice</div><select id='vxSel' class='vx-sel' aria-label='Voice'></select>"+
+   "<div class='set-h' style='margin-top:14px'>Deeper <b>Higher</b></div><input type='range' id='vxPitch' class='vx-r' min='0.5' max='1.3' step='0.05' value='"+vox.pitch+"' aria-label='Voice pitch'>"+
+   "<div class='set-h'>Slower <b>Faster</b></div><input type='range' id='vxRate' class='vx-r' min='0.6' max='1.2' step='0.05' value='"+vox.rate+"' aria-label='Reading speed'>"+
+   "<button class='dl-save ghost' id='vxTry'>"+SPEAK+" Hear a sample</button>"+
+   "<p class='sr-msg'>For a richer male voice on iPhone, go to Settings › Accessibility › Spoken Content › Voices › English, download one marked Enhanced or Premium (like Evan or Nathan), and pick it here.</p>"+
    "<div class='set-h' style='margin-top:26px'>Daily verse</div>"+dailyHtml());
+  fillVoices();
 });
+$("sheet").addEventListener("change",e=>{if(e.target.id==="vxSel"){vox.name=e.target.value;store.set("ff-voice",vox)}});
+$("sheet").addEventListener("input",e=>{if(e.target.id==="vxPitch"||e.target.id==="vxRate"){vox[e.target.id==="vxPitch"?"pitch":"rate"]=+e.target.value;store.set("ff-voice",vox)}});
+$("shBody").addEventListener("click",e=>{const b=e.target.closest("#vxTry");if(b)speakParts(["The Lord is my shepherd; I shall not want. He makes me lie down in green pastures."],$("sheet"),b,"Stop")});
 $("sheet").addEventListener("input",e=>{if(e.target.id!=="tsIn")return;ts=+e.target.value;store.set("ff-ts",ts);applyLook();$("tsVal").textContent=Math.round(ts*100)+"%"});
 $("shBody").addEventListener("click",e=>{const b=e.target.closest("#thSeg [data-val]");if(!b)return;theme=b.dataset.val;store.set("ff-theme",theme);applyLook();$("thSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 
