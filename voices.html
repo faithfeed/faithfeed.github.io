@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faith Feed voice check</title>
+<style>body{margin:0;background:#0d0b09;color:#f2ead9;font:16px/1.5 -apple-system,system-ui,sans-serif;padding:24px 18px}h1{font:600 24px Georgia,serif;color:#e2c06b}li{margin:6px 0}b{color:#e2c06b}button{font:600 14px system-ui;padding:6px 12px;border-radius:999px;border:0;background:#e2c06b;color:#14100a;margin-left:8px}</style></head>
+<body><h1>Voices Faith Feed can see</h1><p id="n">Loading…</p><ol id="l"></ol>
+<script>
+function show(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+ document.getElementById('n').textContent=vs.length+" English voices. Screenshot this list and send it to Claude.";
+ document.getElementById('l').innerHTML=vs.map((v,i)=>"<li>"+(/lee|jamie/i.test(v.name+v.voiceURI)?"<b>":"")+v.name+" · "+v.lang+" · "+v.voiceURI+(/lee|jamie/i.test(v.name+v.voiceURI)?"</b>":"")+"<button data-i='"+i+"'>Play</button></li>").join("");
+ document.querySelectorAll('button').forEach(b=>b.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("The Lord is my shepherd.");u.voice=vs[+b.dataset.i];u.lang=u.voice.lang;speechSynthesis.speak(u)})}
+speechSynthesis.onvoiceschanged=show;setTimeout(show,300);setTimeout(show,1500);
+</script></body></html>
