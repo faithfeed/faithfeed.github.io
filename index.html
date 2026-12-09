@@ -827,7 +827,9 @@ const best=m=>m.find(x=>/premium/i.test(x.name+" "+(x.voiceURI||x.identifier||""
 function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){return []}}
 function webVoice(who){const vs=enVoices(),w=WHO[who]||WHO.lee;const real=best(vs.filter(v=>w.re.test(v.name)));if(real)return {v:real,real:true};
   const alt=vs.filter(v=>w.alt.test(v.name));return {v:alt.find(v=>/UK|GB/i.test(v.name+v.lang)&&who==="james")||alt[0]||vs[0]||null,real:false}}
-function pickVoice(){return webVoice(vox.who).v}
+function realWho(){return Object.keys(WHO).filter(k=>webVoice(k).real)}
+function whoNow(){const r=realWho();return r.length&&!r.includes(vox.who)?r[0]:vox.who}
+function pickVoice(){return webVoice(whoNow()).v}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if($("vxSel"))fillVoices()}}catch(e){}
 const TTS=()=>{try{return isNative()&&window.Capacitor.Plugins.TextToSpeech||null}catch(e){return null}};
 let nativeVoices=null;
@@ -835,10 +837,12 @@ async function nativeVoice(who){const T=TTS();if(!T)return null;
   if(!nativeVoices){try{nativeVoices=((await T.getSupportedVoices()).voices||[]).map((v,i)=>Object.assign({},v,{i}))}catch(e){nativeVoices=[]}}
   const w=WHO[who]||WHO.lee,m=nativeVoices.filter(v=>/^en/i.test(v.lang)&&(w.re.test(v.name)||w.re.test(v.voiceURI||"")));return best(m)||null}
 async function fillVoices(){const sel=$("vxSel");if(!sel)return;
-  sel.innerHTML=Object.keys(WHO).map(k=>"<option value='"+k+"'"+(vox.who===k?" selected":"")+">"+WHO[k].label+"</option>").join("");
+  const keys=TTS()?Object.keys(WHO):(realWho().length?realWho():Object.keys(WHO)),cur=TTS()?vox.who:whoNow();
+  sel.innerHTML=keys.map(k=>"<option value='"+k+"'"+(cur===k?" selected":"")+">"+WHO[k].label+"</option>").join("");
   const note=$("vxNote");if(!note)return;
   let ok=true;if(TTS()){for(const k in WHO)if(!(await nativeVoice(k)))ok=false}else for(const k in WHO)if(!webVoice(k).real)ok=false;
-  note.textContent=ok?"":"For the best sound, download Lee (Premium) and Jamie (Premium) on your iPhone: Settings › Accessibility › Spoken Content › Voices › English. Until then Faith Feed uses the closest voice your phone allows.";
+  const miss=Object.keys(WHO).filter(k=>TTS()?false:!webVoice(k).real).map(k=>WHO[k].label);
+  note.textContent=ok?"":(miss.length===1?miss[0]+" isn't available to the home-screen version on this iPhone, so it's hidden here. It will work in the App Store version.":"For the best sound, download Lee (Premium) and Jamie (Premium) on your iPhone: Settings › Accessibility › Spoken Content › Voices › English.");
 }
 function stopSpeak(){speak.run++;try{speechSynthesis.cancel()}catch(e){}try{const T=TTS();if(T)T.stop()}catch(e){}
   if(speak.btn){speak.btn.classList.remove("on");const s=speak.btn.querySelector("span");if(s&&speak.btn.dataset.l)s.textContent=speak.btn.dataset.l}speak.el=null;speak.btn=null}
@@ -854,7 +858,7 @@ async function speakParts(parts,el,btn,label){
     if(run===speak.run)stopSpeak();return}
   const voice=pickVoice();
   let i=0;const next=()=>{if(run!==speak.run)return;if(i>=parts.length){stopSpeak();return}
-    const u=new SpeechSynthesisUtterance(parts[i++]);u.rate=vox.rate;u.pitch=vox.pitch;u.lang=voice?voice.lang:"en-US";if(voice)u.voice=voice;u.onend=next;u.onerror=()=>{if(run===speak.run)stopSpeak()};speechSynthesis.speak(u)};
+    const u=new SpeechSynthesisUtterance(parts[i++]);u.rate=vox.rate;u.pitch=vox.pitch;u.lang=voice?voice.lang:WHO[whoNow()].lang;if(voice)u.voice=voice;u.onend=next;u.onerror=()=>{if(run===speak.run)stopSpeak()};speechSynthesis.speak(u)};
   next();
 }
 const sayRef=r=>r.replace(/^Psalm /,"Psalm ").replace(/(\d+):(\d+)/,"$1, verse $2").replace(/[–-](\d+)$/," through $1");
