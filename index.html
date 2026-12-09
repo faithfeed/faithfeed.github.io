@@ -821,8 +821,8 @@ $("shBody").addEventListener("click",e=>{
 /* ---------- read aloud ---------- */
 const speak={el:null,run:0,btn:null};
 /* two voices only: Lee and James (Apple's "Jamie"), at their natural pitch */
-let vox=store.get("ff-voice2",{who:"lee",pitch:1,rate:.9});
-const WHO={lee:{label:"Lee",re:/\blee\b/i,lang:"en-AU",alt:/\b(arthur|aaron|daniel|gordon|fred)\b/i},james:{label:"James",re:/\bjamie\b/i,lang:"en-GB",alt:/\b(daniel|arthur|aaron|reed|gordon)\b/i}};
+let vox=store.get("ff-voice2",{who:"james",pitch:1,rate:.9});vox.who="james";
+const WHO={james:{label:"James",re:/\bjamie\b/i,lang:"en-GB",alt:/\b(daniel|arthur|aaron|reed|gordon)\b/i}};
 const best=m=>m.find(x=>/premium/i.test(x.name+" "+(x.voiceURI||x.identifier||"")))||m.find(x=>/enhanced/i.test(x.name+" "+(x.voiceURI||x.identifier||"")))||m[0];
 function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){return []}}
 function webVoice(who){const vs=enVoices(),w=WHO[who]||WHO.lee;const real=best(vs.filter(v=>w.re.test(v.name)));if(real)return {v:real,real:true};
@@ -842,7 +842,7 @@ async function fillVoices(){const sel=$("vxSel");if(!sel)return;
   const note=$("vxNote");if(!note)return;
   let ok=true;if(TTS()){for(const k in WHO)if(!(await nativeVoice(k)))ok=false}else for(const k in WHO)if(!webVoice(k).real)ok=false;
   const miss=Object.keys(WHO).filter(k=>TTS()?false:!webVoice(k).real).map(k=>WHO[k].label);
-  note.textContent=ok?"":(miss.length===1?miss[0]+" isn't available to the home-screen version on this iPhone, so it's hidden here. It will work in the App Store version.":"For the best sound, download Lee (Premium) and Jamie (Premium) on your iPhone: Settings › Accessibility › Spoken Content › Voices › English.");
+  note.textContent=ok?"":"For the best sound, download Jamie (Premium) on your iPhone: Settings › Accessibility › Spoken Content › Voices › English.";
 }
 function stopSpeak(){speak.run++;try{speechSynthesis.cancel()}catch(e){}try{const T=TTS();if(T)T.stop()}catch(e){}
   if(speak.btn){speak.btn.classList.remove("on");const s=speak.btn.querySelector("span");if(s&&speak.btn.dataset.l)s.textContent=speak.btn.dataset.l}speak.el=null;speak.btn=null}
@@ -964,7 +964,7 @@ $("openSet").addEventListener("click",()=>{
    "<div class='set-h'>Text size <b id='tsVal'>"+Math.round(ts*100)+"%</b></div><div class='ts-row'><span style='font-size:15px'>A</span><input type='range' id='tsIn' min='0.8' max='1.35' step='0.05' value='"+ts+"' aria-label='Text size'><span style='font-size:24px'>A</span></div>"+
    "<p class='ts-prev' id='tsPrev'>The Lord is my shepherd; I shall lack nothing.</p>"+
    "<div class='set-h'>Appearance</div>"+seg("thSeg",[["dark","Dark"],["light","Light"],["auto","Match iPhone"]],theme)+
-   "<div class='set-h' style='margin-top:26px'>Read-aloud voice</div><select id='vxSel' class='vx-sel' aria-label='Voice'></select>"+
+   "<div class='set-h' style='margin-top:26px'>Read-aloud voice <b>James</b></div><select id='vxSel' class='vx-sel' aria-label='Voice' hidden></select>"+
    "<div class='set-h' style='margin-top:14px'>Deeper <b>Natural is the middle</b></div><input type='range' id='vxPitch' class='vx-r' min='0.7' max='1.3' step='0.05' value='"+vox.pitch+"' aria-label='Voice pitch'>"+
    "<div class='set-h'>Slower <b>Faster</b></div><input type='range' id='vxRate' class='vx-r' min='0.6' max='1.2' step='0.05' value='"+vox.rate+"' aria-label='Reading speed'>"+
    "<button class='dl-save ghost' id='vxTry'>"+SPEAK+" Hear a sample</button>"+
