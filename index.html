@@ -820,32 +820,39 @@ $("shBody").addEventListener("click",e=>{
 
 /* ---------- read aloud ---------- */
 const speak={el:null,run:0,btn:null};
-let vox=store.get("ff-voice",{name:"",pitch:.95,rate:.9});
-const MALE=/\b(daniel|aaron|arthur|fred|alex|evan|nathan|tom|reed|rishi|gordon|oliver|lee|eddy|rocko|ralph|grandpa|jamie|james|male)\b/i;
+/* two voices only: Lee and James (Apple's "Jamie"), at their natural pitch */
+let vox=store.get("ff-voice2",{who:"lee",pitch:1,rate:.9});
+const WHO={lee:{label:"Lee",re:/\blee\b/i,lang:"en-AU",alt:/\b(arthur|aaron|daniel|gordon|fred)\b/i},james:{label:"James",re:/\bjamie\b/i,lang:"en-GB",alt:/\b(daniel|arthur|aaron|reed|gordon)\b/i}};
+const best=m=>m.find(x=>/premium/i.test(x.name+" "+(x.voiceURI||x.identifier||"")))||m.find(x=>/enhanced/i.test(x.name+" "+(x.voiceURI||x.identifier||"")))||m[0];
 function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){return []}}
-const PICK=[["lee","Lee"],["jamie","James"]];
-function pickedVoices(){const vs=enVoices(),out=[];
-  for(const [k,label] of PICK){const m=vs.filter(v=>new RegExp("\\b"+k+"\\b","i").test(v.name));
-    const v=m.find(x=>/premium/i.test(x.name))||m.find(x=>/enhanced/i.test(x.name))||m[0];if(v)out.push({v,label})}
-  return out}
-function pickVoice(){const vs=enVoices();if(!vs.length)return null;
-  const pv=pickedVoices();if(pv.length){return (pv.find(x=>x.v.name===vox.name)||pv[0]).v}
-  if(vox.name){const v=vs.find(x=>x.name===vox.name);if(v)return v}
-  const m=vs.filter(v=>MALE.test(v.name)&&!/grandpa|rocko|eddy|ralph/i.test(v.name));
-  return m.find(v=>/premium|enhanced/i.test(v.name))||m.find(v=>/US/i.test(v.lang))||m[0]||vs.find(v=>/US/i.test(v.lang))||vs[0]}
+function webVoice(who){const vs=enVoices(),w=WHO[who]||WHO.lee;const real=best(vs.filter(v=>w.re.test(v.name)));if(real)return {v:real,real:true};
+  const alt=vs.filter(v=>w.alt.test(v.name));return {v:alt.find(v=>/UK|GB/i.test(v.name+v.lang)&&who==="james")||alt[0]||vs[0]||null,real:false}}
+function pickVoice(){return webVoice(vox.who).v}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if($("vxSel"))fillVoices()}}catch(e){}
-function fillVoices(){const sel=$("vxSel");if(!sel)return;const cur=pickVoice(),pv=pickedVoices();
-  if(pv.length){sel.innerHTML=pv.map(x=>"<option value='"+esc(x.v.name)+"'"+(cur&&x.v.name===cur.name?" selected":"")+">"+esc(x.label)+"</option>").join("");return}
-  const vs=enVoices();
-  const lab=v=>v.name.replace(/\s*\(.*?\)\s*/g," ").trim()+(MALE.test(v.name)?" · male":"")+(/premium|enhanced/i.test(v.name)?" · best quality":"");
-  vs.sort((a,b)=>(MALE.test(b.name)-MALE.test(a.name))||a.name.localeCompare(b.name));
-  sel.innerHTML=vs.length?vs.map(v=>"<option value='"+esc(v.name)+"'"+(cur&&v.name===cur.name?" selected":"")+">"+esc(lab(v))+"</option>").join(""):"<option>Default voice</option>"}
-function stopSpeak(){speak.run++;try{speechSynthesis.cancel()}catch(e){}if(speak.btn){speak.btn.classList.remove("on");const s=speak.btn.querySelector("span");if(s&&speak.btn.dataset.l)s.textContent=speak.btn.dataset.l}speak.el=null;speak.btn=null}
-function speakParts(parts,el,btn,label){
-  if(!("speechSynthesis" in window)){toast("Read aloud isn't available here");return}
+const TTS=()=>{try{return isNative()&&window.Capacitor.Plugins.TextToSpeech||null}catch(e){return null}};
+let nativeVoices=null;
+async function nativeVoice(who){const T=TTS();if(!T)return null;
+  if(!nativeVoices){try{nativeVoices=((await T.getSupportedVoices()).voices||[]).map((v,i)=>Object.assign({},v,{i}))}catch(e){nativeVoices=[]}}
+  const w=WHO[who]||WHO.lee,m=nativeVoices.filter(v=>/^en/i.test(v.lang)&&(w.re.test(v.name)||w.re.test(v.voiceURI||"")));return best(m)||null}
+async function fillVoices(){const sel=$("vxSel");if(!sel)return;
+  sel.innerHTML=Object.keys(WHO).map(k=>"<option value='"+k+"'"+(vox.who===k?" selected":"")+">"+WHO[k].label+"</option>").join("");
+  const note=$("vxNote");if(!note)return;
+  let ok=true;if(TTS()){for(const k in WHO)if(!(await nativeVoice(k)))ok=false}else for(const k in WHO)if(!webVoice(k).real)ok=false;
+  note.textContent=ok?"":"For the best sound, download Lee (Premium) and Jamie (Premium) on your iPhone: Settings › Accessibility › Spoken Content › Voices › English. Until then Faith Feed uses the closest voice your phone allows.";
+}
+function stopSpeak(){speak.run++;try{speechSynthesis.cancel()}catch(e){}try{const T=TTS();if(T)T.stop()}catch(e){}
+  if(speak.btn){speak.btn.classList.remove("on");const s=speak.btn.querySelector("span");if(s&&speak.btn.dataset.l)s.textContent=speak.btn.dataset.l}speak.el=null;speak.btn=null}
+async function speakParts(parts,el,btn,label){
+  const T=TTS();
+  if(!T&&!("speechSynthesis" in window)){toast("Read aloud isn't available here");return}
   const same=speak.el===el;stopSpeak();if(same)return;
-  const run=speak.run,voice=pickVoice();speak.el=el;speak.btn=btn;btn.classList.add("on");
+  const run=speak.run;speak.el=el;speak.btn=btn;btn.classList.add("on");
   const s=btn.querySelector("span");if(s){btn.dataset.l=s.textContent;s.textContent=label||"Stop"}
+  if(T){const nv=await nativeVoice(vox.who);
+    for(const p of parts){if(run!==speak.run)return;
+      try{await T.speak(Object.assign({text:p,lang:nv?nv.lang:WHO[vox.who].lang,rate:vox.rate,pitch:vox.pitch,volume:1,category:"playback"},nv?{voice:nv.i}:{}))}catch(e){break}}
+    if(run===speak.run)stopSpeak();return}
+  const voice=pickVoice();
   let i=0;const next=()=>{if(run!==speak.run)return;if(i>=parts.length){stopSpeak();return}
     const u=new SpeechSynthesisUtterance(parts[i++]);u.rate=vox.rate;u.pitch=vox.pitch;u.lang=voice?voice.lang:"en-US";if(voice)u.voice=voice;u.onend=next;u.onerror=()=>{if(run===speak.run)stopSpeak()};speechSynthesis.speak(u)};
   next();
@@ -954,15 +961,15 @@ $("openSet").addEventListener("click",()=>{
    "<p class='ts-prev' id='tsPrev'>The Lord is my shepherd; I shall lack nothing.</p>"+
    "<div class='set-h'>Appearance</div>"+seg("thSeg",[["dark","Dark"],["light","Light"],["auto","Match iPhone"]],theme)+
    "<div class='set-h' style='margin-top:26px'>Read-aloud voice</div><select id='vxSel' class='vx-sel' aria-label='Voice'></select>"+
-   "<div class='set-h' style='margin-top:14px'>Deeper <b>Higher</b></div><input type='range' id='vxPitch' class='vx-r' min='0.5' max='1.3' step='0.05' value='"+vox.pitch+"' aria-label='Voice pitch'>"+
+   "<div class='set-h' style='margin-top:14px'>Deeper <b>Natural is the middle</b></div><input type='range' id='vxPitch' class='vx-r' min='0.7' max='1.3' step='0.05' value='"+vox.pitch+"' aria-label='Voice pitch'>"+
    "<div class='set-h'>Slower <b>Faster</b></div><input type='range' id='vxRate' class='vx-r' min='0.6' max='1.2' step='0.05' value='"+vox.rate+"' aria-label='Reading speed'>"+
    "<button class='dl-save ghost' id='vxTry'>"+SPEAK+" Hear a sample</button>"+
-   "<p class='sr-msg'>Faith Feed reads with Lee or James. If they don't appear, download Lee (Premium) and Jamie (Premium) in iPhone Settings › Accessibility › Spoken Content › Voices › English.</p>"+
+   "<p class='sr-msg' id='vxNote'></p>"+
    "<div class='set-h' style='margin-top:26px'>Daily verse</div>"+dailyHtml());
   fillVoices();
 });
-$("sheet").addEventListener("change",e=>{if(e.target.id==="vxSel"){vox.name=e.target.value;store.set("ff-voice",vox)}});
-$("sheet").addEventListener("input",e=>{if(e.target.id==="vxPitch"||e.target.id==="vxRate"){vox[e.target.id==="vxPitch"?"pitch":"rate"]=+e.target.value;store.set("ff-voice",vox)}});
+$("sheet").addEventListener("change",e=>{if(e.target.id==="vxSel"){vox.who=e.target.value;store.set("ff-voice2",vox)}});
+$("sheet").addEventListener("input",e=>{if(e.target.id==="vxPitch"||e.target.id==="vxRate"){vox[e.target.id==="vxPitch"?"pitch":"rate"]=+e.target.value;store.set("ff-voice2",vox)}});
 $("shBody").addEventListener("click",e=>{const b=e.target.closest("#vxTry");if(b)speakParts(["The Lord is my shepherd; I shall not want. He makes me lie down in green pastures."],$("sheet"),b,"Stop")});
 $("sheet").addEventListener("input",e=>{if(e.target.id!=="tsIn")return;ts=+e.target.value;store.set("ff-ts",ts);applyLook();$("tsVal").textContent=Math.round(ts*100)+"%"});
 $("shBody").addEventListener("click",e=>{const b=e.target.closest("#thSeg [data-val]");if(!b)return;theme=b.dataset.val;store.set("ff-theme",theme);applyLook();$("thSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
