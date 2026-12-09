@@ -40,19 +40,25 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
 .savedbtn{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;display:grid;place-items:center;pointer-events:auto}
 .savedbtn svg{width:24px;height:24px}
 .bellbtn{right:auto;left:max(10px,env(safe-area-inset-left))}
-.setbtn{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 44px)}
-.findbtn{right:calc(max(10px,env(safe-area-inset-right)) + 44px)}
-@media (max-width:430px){.tab{padding:0 9px}}
+.setbtn{right:auto;left:max(6px,env(safe-area-inset-left))}
+.savedbtn[hidden]{display:none}
+.findbtn{right:calc(max(6px,env(safe-area-inset-right)) + 40px)}
+#openSaved{right:max(6px,env(safe-area-inset-right))}
+.savedbtn{width:40px}
+@media (max-width:430px){.tabs{gap:2px}.tab{padding:0 7px;font-size:15px}}
+@media (max-width:380px){.tab{padding:0 5px}}
+@media (max-width:360px){.tab{padding:0 5px;font-size:14px}}
 </style>
 <header class="top">
   <div class="tabs" role="tablist" aria-label="Feed">
     <button class="tab" role="tab" id="tab-c" aria-selected="true">Curated</button>
     <button class="tab" role="tab" id="tab-r" aria-selected="false">Random</button>
+    <button class="tab" role="tab" id="tab-t" aria-selected="false">Topics</button>
   </div>
-  <button class="savedbtn bellbtn" id="openDaily" aria-label="Daily verse reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+  <button class="savedbtn bellbtn" id="openDaily" hidden aria-label="Daily verse reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
   <button class="savedbtn setbtn" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
   <button class="savedbtn findbtn" id="openFind" aria-label="Find a verse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
-  <button class="savedbtn" id="openSaved" aria-label="Saved verses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg></button>
+  <button class="savedbtn" id="openSaved" aria-label="Library: saved verses and notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg></button>
 </header>
 
 <style>
@@ -135,6 +141,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
 .ts-row input{flex:1;accent-color:#b8902f;min-height:44px}
 .ts-prev{font:500 calc(22px * var(--ts,1))/1.35 "Cormorant Garamond",serif;margin:6px 0 22px!important;padding:12px 14px;border-radius:12px;background:var(--hl)}
 .sr-grid.tp button{text-align:center}
+.vact{display:flex;gap:8px;margin:-2px 0 12px}
+.vact button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font:600 14px Figtree,sans-serif;color:var(--sheet-ink);background:var(--sheet)}
+.vact button:first-child{background:#b8902f;border-color:#b8902f;color:#14100a}
+.sh-body p.noted{border-left:4px solid var(--hc,#b8902f);padding-left:10px;margin-left:-14px}
+.sh-body .pn{display:block;margin:4px 0 2px;padding-left:10px;border-left:3px solid var(--hc,#b8902f);font:italic 500 16px/1.4 Figtree,sans-serif;color:var(--sheet-mute)}
+.dl-save.ghost{background:transparent;border:1px solid var(--line);color:var(--sheet-ink);margin-top:10px}
+.dl-save.newnote{margin:4px 0 6px}
+.libseg{margin:0 0 8px}
+.saved-item .jt{display:block;font:600 17px/1.3 Figtree,sans-serif}
+.saved-item.jn em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:Figtree,sans-serif;font-style:normal;font-size:15px}
+.jtx{width:100%;min-height:42dvh;font:400 17px/1.55 Figtree,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;resize:vertical}
+.sr-grid.tp button[aria-pressed=true]{background:#b8902f;border-color:#b8902f;color:#14100a}
+.topicbar span{cursor:pointer}
+
 /* light appearance */
 :root[data-theme=light],:root[data-theme=light] body{background:#f4ecdc}
 :root[data-theme=light] .card.art .bg{background:#f4ecdc!important}
@@ -156,7 +176,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
   <div class="feed" id="feed-c" aria-label="Curated verses"></div>
   <div class="feed" id="feed-r" aria-label="Random verses" hidden></div>
   <div class="feed" id="feed-t" aria-label="Topic verses" hidden></div>
-  <div class="topicbar" id="topicBar" hidden><span id="topicName"></span><button id="topicX" aria-label="Back to Curated"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="topicbar" id="topicBar" hidden><span id="topicName"></span><button id="topicX" aria-label="Change topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button></div>
 </main>
 
 <style>
@@ -221,7 +241,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let saved=store.get("dr-saved",[]);
 const HL={gold:"#e2c06b",rose:"#e8838f",sky:"#7fb2e5",green:"#8cc79a"};
-let NOTES=store.get("ff-notes",{});
+let NOTES=store.get("ff-notes",{}),JOURNAL=store.get("ff-journal",[]),noteBack=null;
 
 let BIBLE=null,loading=null,TOTAL=0;
 
@@ -443,7 +463,7 @@ async function setMode(m){
   if(m==="r"&&!BIBLE){$("load").hidden=false;$("loadMsg").textContent="Opening the whole Bible…";
     try{await loadBible()}catch(e){$("loadMsg").textContent="Couldn't open the full Bible. Check your connection and try again.";setTimeout(()=>{$("load").hidden=true},2600);return}
     $("load").hidden=true}
-  mode=m;$("tab-c").setAttribute("aria-selected",m==="c");$("tab-r").setAttribute("aria-selected",m==="r");
+  mode=m;$("tab-c").setAttribute("aria-selected",m==="c");$("tab-r").setAttribute("aria-selected",m==="r");$("tab-t").setAttribute("aria-selected",m==="t");
   feeds.c.hidden=m!=="c";feeds.r.hidden=m!=="r";feeds.t.hidden=m!=="t";$("topicBar").hidden=m!=="t";
   if(m==="r"&&!feeds.r.children.length)fill("r",6);
   if(m!=="t")store.set("dr-mode",m);
@@ -479,7 +499,7 @@ document.addEventListener("click",async e=>{
 });
 
 let chCtx=null;
-function openSheet(title,sub,html){chCtx=null;$("shTitle").innerHTML=esc(title)+(sub?"<small>"+esc(sub)+"</small>":"");$("shBody").innerHTML=html;$("shBody").scrollTop=0;$("sheet").classList.add("show");$("scrim").classList.add("show");$("shClose").focus()}
+function openSheet(title,sub,html){chCtx=null;noteBack=null;$("shTitle").innerHTML=esc(title)+(sub?"<small>"+esc(sub)+"</small>":"");$("shBody").innerHTML=html;$("shBody").scrollTop=0;$("sheet").classList.add("show");$("scrim").classList.add("show");$("shClose").focus()}
 function closeSheet(){if(speak.el===$("sheet"))stopSpeak();$("sheet").classList.remove("show");$("scrim").classList.remove("show")}
 $("shClose").addEventListener("click",closeSheet);$("scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{
@@ -510,12 +530,9 @@ async function openChapter(card){
   openSheet(title,sub,html);setCh({k:"d",bi:it.b,c:it.c});
   const h=$("shBody").querySelector(".hlp");if(h)$("shBody").scrollTop=h.offsetTop-$("shBody").offsetTop-40;
 }
-$("openSaved").addEventListener("click",()=>{
-  const html=saved.length?saved.map((s,i)=>"<button class='saved-item' data-i='"+i+"'>"+(NOTES[s.k]&&NOTES[s.k].c?"<i class='dot' style='background:"+HL[NOTES[s.k].c]+"'></i>":"")+"<q>"+esc(s.vs.join(" "))+"</q><span>"+esc(refOf(s).main)+(s.t?" · "+esc(s.t):"")+"</span>"+(NOTES[s.k]&&NOTES[s.k].n?"<em>"+esc(NOTES[s.k].n)+"</em>":"")+"</button>").join(""):"<p class='empty'>Nothing saved yet. Tap the heart, or double-tap a verse, to keep it here.</p>";
-  openSheet("Saved",saved.length?saved.length+(saved.length===1?" verse":" verses"):"",html);
-});
+function savedHtml(){return saved.length?saved.map((s,i)=>"<button class='saved-item' data-i='"+i+"'>"+(NOTES[s.k]&&NOTES[s.k].c?"<i class='dot' style='background:"+HL[NOTES[s.k].c]+"'></i>":"")+"<q>"+esc(s.vs.join(" "))+"</q><span>"+esc(refOf(s).main)+(s.t?" · "+esc(s.t):"")+"</span>"+(NOTES[s.k]&&NOTES[s.k].n?"<em>"+esc(NOTES[s.k].n)+"</em>":"")+"</button>").join(""):"<p class='empty'>Nothing saved yet. Tap the heart, or double-tap a verse, to keep it here.</p>"}
 $("shBody").addEventListener("click",e=>{
-  const b=e.target.closest(".saved-item");if(!b)return;const s=saved[+b.dataset.i];closeSheet();
+  const b=e.target.closest(".saved-item[data-i]");if(!b)return;const s=saved[+b.dataset.i];if(!s)return;closeSheet();
   const f=feeds[mode];const el=card({b:s.b,c:s.c,v1:s.v1,v2:s.v2,t:s.t,vs:s.vs});
   const cur=[...f.children].find(c=>c.getBoundingClientRect().top>=-5)||f.firstElementChild;
   f.insertBefore(el,cur?cur.nextSibling:null);f.scrollTo({top:el.offsetTop,behavior:"smooth"});
@@ -575,13 +592,12 @@ async function scheduleDaily(){
   }
   await LN.schedule({notifications:list});return true;
 }
-$("openDaily").addEventListener("click",()=>{
+function dailyHtml(){
   const it=curItem(votdIndex(new Date())),r=refOf(it);
-  const html="<p class='dl-today'>Today's verse is <b>"+esc(r.main)+"</b>. It's always the first card in Curated.</p>"+
+  return "<p class='dl-today'>Today's verse is <b>"+esc(r.main)+"</b>. It's always the first card in Curated.</p>"+
    (isNative()?"<label class='dl-row'><input type='checkbox' id='dOn'"+(daily.on?" checked":"")+"> Send me the verse of the day</label><label class='dl-row'>Time <input type='time' id='dTime' value='"+esc(daily.time)+"'></label><button class='dl-save' id='dSave'>Save</button>"
-   :"<p class='empty'>Daily reminders and the home-screen widget work in the Faith Feed iPhone app.</p><button class='dl-save' id='dShow'>Show today's verse</button>");
-  openSheet("Daily verse","",html);
-});
+   :"<p class='empty'>Daily reminders and the home-screen widget work in the Faith Feed iPhone app.</p><button class='dl-save' id='dShow'>Show today's verse</button>")}
+$("openDaily").addEventListener("click",()=>openSheet("Daily verse","",dailyHtml()));
 $("shBody").addEventListener("click",async e=>{
   if(e.target.id==="dShow"){closeSheet();setMode("c");insertCard(curItem(votdIndex(new Date())))}
   if(e.target.id==="dSave"){daily={on:$("dOn").checked,time:$("dTime").value||"08:00"};store.set("ff-daily",daily);const ok=await scheduleDaily().catch(()=>false);closeSheet();if(ok)toast(daily.on?"Daily verse set for "+daily.time:"Daily verse turned off")}
@@ -711,10 +727,14 @@ $("shBody").addEventListener("click",e=>{
   const bk=e.target.closest("[data-bk]");if(bk){showChapters(tgtOf(+bk.dataset.bk));return}
   const cb=e.target.closest("[data-ch]");if(cb&&srT){showChapter(srT,+cb.dataset.ch);return}
   if(e.target.closest("#srBack")){openFind();return}
+  const va=e.target.closest("[data-va]");
+  if(va&&chCtx){const v=+va.closest(".vact").dataset.v,x=chCtx;
+    if(va.dataset.va==="card"){if(x.k==="m")goVerse(x.t,x.c,v,v);else{const it=drItem(x.bi,x.c,v,v);if(it){closeSheet();insertCard(it)}}}
+    else noteFromChapter(x,v);
+    return}
   const p=e.target.closest("p[data-v]");
-  if(p&&chCtx){const v=+p.dataset.v,x=chCtx;
-    if(x.k==="m")goVerse(x.t,x.c,v,v);
-    else{const it=drItem(x.bi,x.c,v,v);if(it){closeSheet();insertCard(it)}}}
+  if(p&&chCtx){const v=+p.dataset.v,old=$("shBody").querySelector(".vact");const same=old&&+old.dataset.v===v;if(old)old.remove();if(same)return;
+    const a=document.createElement("div");a.className="vact";a.dataset.v=v;a.innerHTML="<button data-va='card'>Show as card</button><button data-va='note'>Highlight or note</button>";p.after(a)}
 });
 
 /* ---------- topics ---------- */
@@ -751,7 +771,9 @@ async function openTopic(name){
     if(it){it.t=name;f.appendChild(card(it,f.children.length===0))}
   }
 }
-$("topicX").addEventListener("click",()=>{topicRun++;setMode("c")});
+function pickTopic(){openSheet("Topics","Pick what you need today","<div class='sr-grid tp'>"+Object.keys(TOPICS).map(n=>"<button data-tp='"+esc(n)+"'"+(n===$("topicName").textContent&&mode==="t"?" aria-pressed='true'":"")+">"+esc(n)+"</button>").join("")+"</div>")}
+$("topicX").addEventListener("click",pickTopic);$("topicName").addEventListener("click",pickTopic);
+$("tab-t").addEventListener("click",()=>{if(mode!=="t"&&feeds.t.children.length)setMode("t");else pickTopic()});
 $("shBody").addEventListener("click",e=>{const b=e.target.closest("[data-tp]");if(b)openTopic(b.dataset.tp)});
 
 /* ---------- word search ---------- */
@@ -809,7 +831,7 @@ function speakParts(parts,el,btn,label){
 }
 const sayRef=r=>r.replace(/^Psalm /,"Psalm ").replace(/(\d+):(\d+)/,"$1, verse $2").replace(/[–-](\d+)$/," through $1");
 function listenCard(c,btn){const r=c._r,it=c._it;const vs=r?r.vs.map(x=>x[1]):it.vs;const ref=r?r.ref:refOf(it).main;speakParts(vs.concat([sayRef(ref)]),c,btn)}
-function setCh(ctx){chCtx=ctx;const b=document.createElement("button");b.className="ch-listen";b.innerHTML=SPEAK+"<span>Listen to this chapter</span>";$("shBody").prepend(b)}
+function setCh(ctx){chCtx=ctx;decorateCh(ctx);const b=document.createElement("button");b.className="ch-listen";b.innerHTML=SPEAK+"<span>Listen to this chapter</span>";$("shBody").prepend(b)}
 $("shBody").addEventListener("click",e=>{const b=e.target.closest(".ch-listen");if(!b)return;e.stopPropagation();
   const parts=[...$("shBody").querySelectorAll("p[data-v]")].map(p=>{const q=p.cloneNode(true);q.querySelectorAll("sup").forEach(x=>x.remove());return q.textContent.trim()}).filter(Boolean);
   speakParts(parts,$("sheet"),b,"Stop reading")},true);
@@ -824,23 +846,81 @@ function applyNote(el){
   const b=el.querySelector(".act.note");if(b)b.classList.toggle("on",!!n);
 }
 let noteEl=null,noteC=null;
-function openNote(c){
+function openNote(c,back){
   noteEl=c;const n=NOTES[key(c._it)]||{};noteC=n.c||null;
   const sw=[["","None"]].concat(Object.keys(HL).map(k=>[k,k[0].toUpperCase()+k.slice(1)]));
   openSheet("Highlight and note",c._r?c._r.ref:refOf(c._it).main,
    "<div class='hl-row' role='group' aria-label='Highlight color'>"+sw.map(([k,l])=>"<button class='hl-sw' data-hl='"+k+"' aria-label='"+l+"' aria-pressed='"+((n.c||"")===k)+"' style='background:"+(k?HL[k]:"transparent")+"'>"+(k?"":"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M6 18L18 6'/></svg>")+"</button>").join("")+"</div>"+
    "<textarea id='nTx' placeholder='What does this verse say to you?' aria-label='Your note'>"+esc(n.n||"")+"</textarea>"+
-   "<button class='dl-save' id='nSave'>Save</button>"+(NOTES[key(c._it)]?"<button class='linkbtn' id='nDel'>Remove highlight and note</button>":""));
+   "<button class='dl-save' id='nSave'>Save</button>"+(c.classList?"":"<button class='dl-save ghost' id='nShow'>Show this verse as a card</button>")+(NOTES[key(c._it)]?"<button class='linkbtn' id='nDel'>Remove highlight and note</button>":""));
+  noteBack=back||null;
 }
 function refreshNotes(k){document.querySelectorAll(".card").forEach(c=>{if(key(c._it)===k)applyNote(c)})}
 $("shBody").addEventListener("click",e=>{
   const sw=e.target.closest("[data-hl]");if(sw){noteC=sw.dataset.hl||null;$("shBody").querySelectorAll("[data-hl]").forEach(b=>b.setAttribute("aria-pressed",b===sw));return}
   if(e.target.id==="nSave"&&noteEl){const k=key(noteEl._it),t=$("nTx").value.trim();
-    if(!noteC&&!t)delete NOTES[k];else{NOTES[k]={c:noteC,n:t,d:Date.now()};if(!isSaved(noteEl._it)){saved.unshift({k,b:noteEl._it.b,c:noteEl._it.c,v1:noteEl._it.v1,v2:noteEl._it.v2,t:noteEl._it.t,vs:noteEl._it.vs});store.set("dr-saved",saved);document.querySelectorAll(".card").forEach(c=>{if(key(c._it)===k){const b=c.querySelector(".like");b.classList.add("on");b.setAttribute("aria-pressed",true)}})}}
-    store.set("ff-notes",NOTES);refreshNotes(k);closeSheet();toast(NOTES[k]?"Saved to your Saved list":"Removed")}
-  if(e.target.id==="nDel"&&noteEl){const k=key(noteEl._it);delete NOTES[k];store.set("ff-notes",NOTES);refreshNotes(k);closeSheet();toast("Removed")}
+    if(!noteC&&!t)delete NOTES[k];else{const o=noteEl._it;NOTES[k]={c:noteC,n:t,d:Date.now(),ref:noteEl._r?noteEl._r.ref:refOf(o).main,it:{b:o.b,c:o.c,v1:o.v1,v2:o.v2,t:o.t,vs:o.vs}};if(!isSaved(noteEl._it)){saved.unshift({k,b:noteEl._it.b,c:noteEl._it.c,v1:noteEl._it.v1,v2:noteEl._it.v2,t:noteEl._it.t,vs:noteEl._it.vs});store.set("dr-saved",saved);document.querySelectorAll(".card").forEach(c=>{if(key(c._it)===k){const b=c.querySelector(".like");b.classList.add("on");b.setAttribute("aria-pressed",true)}})}}
+    store.set("ff-notes",NOTES);refreshNotes(k);const back=noteBack;closeSheet();toast(NOTES[k]?"Note saved":"Removed");if(back)back()}
+  if(e.target.id==="nDel"&&noteEl){const k=key(noteEl._it);delete NOTES[k];store.set("ff-notes",NOTES);refreshNotes(k);const back=noteBack;closeSheet();toast("Removed");if(back)back()}
+  if(e.target.id==="nShow"&&noteEl){const it=noteEl._it;closeSheet();insertCard({b:it.b,c:it.c,v1:it.v1,v2:it.v2,t:it.t,vs:it.vs})}
 });
 
+
+/* ---------- library: saved verses, notes and a journal ---------- */
+let libSeg="saved";
+const fmtD=d=>{try{return new Date(d).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}catch(e){return ""}};
+function noteItem(k){const n=NOTES[k];if(n.it)return n.it;const s=saved.find(x=>x.k===k);return s?{b:s.b,c:s.c,v1:s.v1,v2:s.v2,t:s.t,vs:s.vs}:null}
+function notesHtml(){
+  const list=[];
+  for(const k in NOTES){const it=noteItem(k);if(it)list.push({d:NOTES[k].d||0,h:"<button class='saved-item' data-nk='"+esc(k)+"'>"+(NOTES[k].c?"<i class='dot' style='background:"+HL[NOTES[k].c]+"'></i>":"")+"<q>"+esc(it.vs.join(" "))+"</q><span>"+esc(NOTES[k].ref||refOf(it).main)+" · "+fmtD(NOTES[k].d)+"</span>"+(NOTES[k].n?"<em>"+esc(NOTES[k].n)+"</em>":"")+"</button>"})}
+  for(const j of JOURNAL){const lines=j.text.split("\n").filter(x=>x.trim());list.push({d:j.d,h:"<button class='saved-item jn' data-jn='"+j.id+"'><b class='jt'>"+esc(lines[0]||"Untitled")+"</b>"+(lines.length>1?"<em>"+esc(lines.slice(1).join(" "))+"</em>":"")+"<span>Journal · "+fmtD(j.d)+"</span></button>"})}
+  list.sort((a,b)=>b.d-a.d);
+  return "<button class='dl-save newnote' id='jNew'>+ New journal note</button>"+(list.length?list.map(x=>x.h).join(""):"<p class='empty'>No notes yet. Tap Note on any verse, tap a verse in a chapter, or start a journal note above.</p>");
+}
+function openLibrary(seg){
+  libSeg=seg||libSeg;
+  const tabs="<div class='seg big libseg'><button data-lib='saved' aria-pressed='"+(libSeg==="saved")+"'>Saved ("+saved.length+")</button><button data-lib='notes' aria-pressed='"+(libSeg==="notes")+"'>Notes ("+(Object.keys(NOTES).length+JOURNAL.length)+")</button></div>";
+  openSheet("Library","",tabs+"<div id='libBody'>"+(libSeg==="saved"?savedHtml():notesHtml())+"</div>");
+}
+$("openSaved").addEventListener("click",()=>openLibrary());
+function openJournal(id){
+  const j=JOURNAL.find(x=>x.id===id);
+  openSheet(j?"Journal note":"New journal note",j?fmtD(j.d):"","<textarea id='jTx' class='jtx' placeholder='Write a prayer, a thought, or what God is teaching you…' aria-label='Journal note'>"+esc(j?j.text:"")+"</textarea><button class='dl-save' id='jSave' data-id='"+(j?j.id:"")+"'>Save</button>"+(j?"<button class='linkbtn' id='jDel' data-id='"+j.id+"'>Delete this note</button>":""));
+  setTimeout(()=>{try{$("jTx").focus()}catch(e){}},320);
+}
+$("shBody").addEventListener("click",e=>{
+  const lb=e.target.closest("[data-lib]");if(lb){libSeg=lb.dataset.lib;$("shBody").querySelectorAll("[data-lib]").forEach(b=>b.setAttribute("aria-pressed",b===lb));$("libBody").innerHTML=libSeg==="saved"?savedHtml():notesHtml();return}
+  if(e.target.id==="jNew"){openJournal(null);return}
+  const jn=e.target.closest("[data-jn]");if(jn){openJournal(+jn.dataset.jn);return}
+  const nk=e.target.closest("[data-nk]");if(nk){const k=nk.dataset.nk,it=noteItem(k);if(it)openNote({_it:it,_r:{ref:NOTES[k].ref||refOf(it).main}},()=>openLibrary("notes"));return}
+  if(e.target.id==="jSave"){const t=$("jTx").value.trim(),id=+e.target.dataset.id;
+    if(id){const j=JOURNAL.find(x=>x.id===id);if(j){if(t){j.text=t;j.d=Date.now()}else JOURNAL=JOURNAL.filter(x=>x.id!==id)}}
+    else if(t)JOURNAL.unshift({id:Date.now(),text:t,d:Date.now()});
+    store.set("ff-journal",JOURNAL);toast(t?"Note saved":"Nothing to save");openLibrary("notes");return}
+  if(e.target.id==="jDel"){const id=+e.target.dataset.id;JOURNAL=JOURNAL.filter(x=>x.id!==id);store.set("ff-journal",JOURNAL);toast("Deleted");openLibrary("notes")}
+});
+
+/* notes and highlights inside a chapter */
+async function chKeyMap(ctx){
+  if(ctx.k==="d")return v=>ctx.bi+"."+ctx.c+"."+v+"."+v;
+  let idx=null;try{idx=await invIdx(ctx.t)}catch(e){}
+  return v=>{const a=idx&&idx[ctx.c+":"+v];return a?ctx.t.bi+"."+a[0]+"."+a[1]+"."+a[1]:null};
+}
+async function decorateCh(ctx){
+  if(!ctx||!Object.keys(NOTES).length)return;
+  const kf=await chKeyMap(ctx);if(chCtx!==ctx)return;
+  $("shBody").querySelectorAll("p[data-v]").forEach(p=>{const k=kf(+p.dataset.v),n=k&&NOTES[k];if(!n)return;
+    p.classList.add("noted");if(n.c)p.style.setProperty("--hc",HL[n.c]);
+    if(n.n&&!p.querySelector(".pn")){const s=document.createElement("small");s.className="pn";s.textContent=n.n;p.appendChild(s)}});
+}
+async function noteFromChapter(ctx,v){
+  let it=null,ref="";
+  const back=ctx.k==="m"?()=>showChapter(ctx.t,ctx.c,[v,v]):()=>showChapter({mi:modIdx(ctx.bi),bi:ctx.bi,dr:true},ctx.c,[v,v]);
+  if(ctx.k==="m"){try{it=await itemFor(ctx.t,ctx.c,v,v)}catch(e){}ref=(MOD[ctx.t.mi]==="Psalms"?"Psalm":MOD[ctx.t.mi])+" "+ctx.c+":"+v}
+  else{it=drItem(ctx.bi,ctx.c,v,v);ref=(BOOKS[ctx.bi][0]==="Psalms"?"Psalm":BOOKS[ctx.bi][0])+" "+ctx.c+":"+v}
+  if(!it){toast("Couldn't open that verse");return}
+  openNote({_it:it,_r:{ref}},back);
+}
 /* ---------- settings: text size and appearance ---------- */
 let ts=store.get("ff-ts",1),theme=store.get("ff-theme","dark");
 const mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
@@ -851,7 +931,8 @@ $("openSet").addEventListener("click",()=>{
   openSheet("Settings","",
    "<div class='set-h'>Text size <b id='tsVal'>"+Math.round(ts*100)+"%</b></div><div class='ts-row'><span style='font-size:15px'>A</span><input type='range' id='tsIn' min='0.8' max='1.35' step='0.05' value='"+ts+"' aria-label='Text size'><span style='font-size:24px'>A</span></div>"+
    "<p class='ts-prev' id='tsPrev'>The Lord is my shepherd; I shall lack nothing.</p>"+
-   "<div class='set-h'>Appearance</div>"+seg("thSeg",[["dark","Dark"],["light","Light"],["auto","Match iPhone"]],theme));
+   "<div class='set-h'>Appearance</div>"+seg("thSeg",[["dark","Dark"],["light","Light"],["auto","Match iPhone"]],theme)+
+   "<div class='set-h' style='margin-top:26px'>Daily verse</div>"+dailyHtml());
 });
 $("sheet").addEventListener("input",e=>{if(e.target.id!=="tsIn")return;ts=+e.target.value;store.set("ff-ts",ts);applyLook();$("tsVal").textContent=Math.round(ts*100)+"%"});
 $("shBody").addEventListener("click",e=>{const b=e.target.closest("#thSeg [data-val]");if(!b)return;theme=b.dataset.val;store.set("ff-theme",theme);applyLook();$("thSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
