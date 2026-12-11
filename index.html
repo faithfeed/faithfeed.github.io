@@ -368,7 +368,7 @@ function card(it,first){
    '<button class="act share" aria-label="Share as image">'+SHARE+'<span>Share</span></button>'+
    '<button class="act copy" aria-label="Copy verse">'+COPY+'<span>Copy</span></button>'+
    '<button class="act ctx" aria-label="Read the chapter">'+BOOK+'<span>Chapter</span></button>'+
-   (exIdx(it)>=0?'<button class="act explain" aria-label="About this passage">'+INFO+'<span>Explain</span></button>':'')+'</div>'+
+   (exIdx(it)>=0||CHB.has(it.b)?'<button class="act explain" aria-label="About this passage">'+INFO+'<span>Explain</span></button>':'')+'</div>'+
    (first?'<div class="hint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>Swipe up</div>':'');
   el._it=it;el._v="dr";applyNote(el);setVer(el,CURV);return el;
 }
@@ -547,13 +547,18 @@ document.addEventListener("click",async e=>{
 });
 
 /* ---------- Explain: a short background note for each of the 1,000 curated cards ---------- */
-let EXPL=null,exLoading=null;
+let EXPL=null,exLoading=null,CHX=null,chLoading=null;
+/* books that have a short explanation for every chapter (chapters.json), used on random cards */
+const CHB=new Set([48, 49, 50, 51]);
+function loadChapters(){if(CHX)return Promise.resolve(CHX);if(chLoading)return chLoading;chLoading=fetch("chapters.json").then(r=>{if(!r.ok)throw new Error("load");return r.json()}).then(d=>CHX=d);chLoading.catch(()=>{chLoading=null});return chLoading}
 function loadExplain(){if(EXPL)return Promise.resolve(EXPL);if(exLoading)return exLoading;
   exLoading=fetch("explain.json").then(r=>{if(!r.ok)throw new Error("load");return r.json()}).then(d=>EXPL=d);
   exLoading.catch(()=>{exLoading=null});return exLoading}
 const DRNAME={Zerubbabel:"Zorobabel",Nebuchadnezzar:"Nabuchodonosor",Habakkuk:"Habacuc",Zephaniah:"Sophonias",Haggai:"Aggeus",Zechariah:"Zacharias",Malachi:"Malachias",Micah:"Micheas",Ezekiel:"Ezechiel",Tobit:"Tobias",Tobiah:"Tobias",Hannah:"Anna",Uzziah:"Ozias",Bathsheba:"Bethsabee",Ahab:"Achab",Jezebel:"Jezabel",Hagar:"Agar",Rebekah:"Rebecca",Korah:"Core"};for(const k in TNAME)if(TNAME[k]!==k)DRNAME[TNAME[k]]=k;
 function namesFor(t,ver){return t}
-async function openExplain(c){const it=c._it,i=exIdx(it);if(i<0)return;const r=refOf(it);
+async function openExplain(c){const it=c._it,i=exIdx(it);const r=refOf(it);
+  if(i<0){if(!CHB.has(it.b))return;let t;try{t=(await loadChapters())[it.b+":"+it.c]}catch(e){toast("Connect to the internet to load this");return}
+    if(t)openSheet("About this chapter",r.main.replace(/:.*$/,""),'<p class="explain-p">'+esc(t)+'</p>');return}
   let txt;try{const d=await loadExplain();txt=d[i]}catch(e){toast("Connect to the internet to load this");return}
   if(!txt)return;
   openSheet("About this passage",r.main,'<p class="explain-p">'+esc(namesFor(txt,c._v))+'</p>')}
