@@ -295,10 +295,11 @@ const HARSH=/\b(head|apostate|cast|martyr|punish|mother|destroys|holofernes|purs
 DORE.forEach(d=>{d.calm=d.gentle||!HARSH.test(d.name)});
 const PAUL=["St_Paul Preaching to the Thessalonians","Conversion of Saul","St_Paul at Ephesus","The Apostles Preaching the Gospel"];
 const PETER=["St Peter and St John at Beautiful Gate","St_Peter in the House of Cornelius","St_Peter Delivered from Prison"];
+const PROPH=["Isaiah","Jeremiah","Ezekiel Prophesying","Amos","Micah Exhorting Israelites to Repentance","Daniel"];
 const SOL=["Solomon","Solomon Receiving the Queen of Sheba"];
 const MOSES=["Moses Coming Down from Mount Sinai","The Giving of the Law upon Mount Sinai","Moses Striking the Rock in Horeb"];
 const REL={Leviticus:MOSES,Deuteronomy:MOSES,Psalms:["David and Jonathan"],
- Proverbs:SOL,Ecclesiastes:SOL,"Canticle of Canticles":SOL,Wisdom:SOL,Isaias:["Isaiah"],Jeremias:["Jeremiah","Baruch Writing Jeremiah_s Prophecies"],Ezechiel:["Ezekiel Prophesying"],Daniel:["Daniel"],Amos:["Amos"],Micheas:["Micah Exhorting Israelites to Repentance"],"1 Paralipomenon":["David and Jonathan","David Showing Saul_Spared his Life"],
+ Proverbs:SOL,Ecclesiastes:SOL,"Canticle of Canticles":SOL,Wisdom:SOL,Ecclesiasticus:SOL,Osee:PROPH,Joel:PROPH,Abdias:PROPH,Nahum:PROPH,Habacuc:PROPH,Sophonias:PROPH,Aggeus:PROPH,Malachias:PROPH,"Daniel (Song of the Three)":["Shadrach Meshach and Abednego in Furnace","Daniel"],Isaias:["Isaiah"],Jeremias:["Jeremiah","Baruch Writing Jeremiah_s Prophecies"],Ezechiel:["Ezekiel Prophesying"],Daniel:["Daniel"],Amos:["Amos"],Micheas:["Micah Exhorting Israelites to Repentance"],"1 Paralipomenon":["David and Jonathan","David Showing Saul_Spared his Life"],
  Lamentations:["The People Mourning over Ruins of Jerusalem","Jeremiah"],Baruch:["Baruch Writing Jeremiah_s Prophecies","Jeremiah"],
  Romans:PAUL,"1 Corinthians":PAUL,"2 Corinthians":PAUL,Galatians:PAUL,Ephesians:PAUL,Philippians:PAUL,Colossians:PAUL,"2 Thessalonians":PAUL,
  "1 Timothy":PAUL,"2 Timothy":PAUL,Titus:PAUL,Philemon:PAUL,Hebrews:PAUL,"1 Peter":PETER,"2 Peter":PETER,
@@ -320,7 +321,7 @@ function pickArt(it,h,words){
   // 2. otherwise a calm Doré plate from the same book, nearest chapter first
   if(!a&&byc){const one=/^(Job|Ruth|Jonas|Esther|Tobias|Judith)$/.test(n);const l=gosp?[]:[].concat(...Object.values(byc)).filter(d=>d.calm&&(one||Math.abs(d.c-it.c)<=2)).sort((x,y)=>Math.abs(x.c-it.c)-Math.abs(y.c-it.c));if(l.length)a=(l.length>1&&Math.abs(l[1].c-it.c)===Math.abs(l[0].c-it.c)&&r%2)?l[1]:l[0]}
   // 3. otherwise a plate about the book's author or setting (David for Psalms, Paul for his letters, and so on)
-  if(!a&&REL[n]&&(n!=="Psalms"||r%2)&&!/\b(cross|crucif|thorns)/i.test(words)){const l=REL[n].map(doreName).filter(Boolean);if(l.length){a=l[r%l.length];if(a===lastArt&&l.length>1)a=l[(r+1)%l.length]}}
+  if(!a&&REL[n]&&!/\b(cross|crucif|thorns)/i.test(words)){const l=REL[n].map(doreName).filter(Boolean);if(l.length){a=l[r%l.length];if(a===lastArt&&l.length>1)a=l[(r+1)%l.length]}}
   if(!a){
     const mary=(n==="Luke"&&(it.c===1&&it.v1>=26||it.c===2&&it.v1>=34&&it.v1<=35))||(n==="John"&&it.c===19&&it.v1>=25&&it.v1<=27)||(n==="Lamentations"&&it.c===1&&it.v1===12);
     const passion=(p&&it.c>=p[0]&&it.c<=p[1])||/\b(cross|crucif|thorns|wounded|bruised|stripes)/i.test(words);
@@ -330,11 +331,14 @@ function pickArt(it,h,words){
     if(mary)pool=n==="Luke"&&it.c===1?[ART.tissot]:[ART.tissot,ART.pieta];
     else if(passion)pool=[ART.crown,ART.pieta,ART.tissot].concat(PASSION_DORE.filter(d=>/cross|crucif|thorns|dead christ|descent|mocked|scourged|presented/i.test(d.name)));
     else if(michael)pool=[ART.michael];
-    else if(love)pool=[ART.heart,ART.panto,ART.pieta];
-    else pool=[ART.panto,ART.heart,ART.crown,ART.pieta];
-    a=pool[r%pool.length];
-    if(a===lastArt&&pool.length>1)a=pool[(r+1)%pool.length];
-    if(a===lastArt&&pool.length>1)a=pool[(r+2)%pool.length]
+    else{ // the closest Doré plate in the same book, calm ones first
+      const all=(byc?[].concat(...Object.values(byc)).map(d=>({c:d.c,v:d.v,d})):[]).concat(EVENTS.filter(e=>e[0]===n).map(e=>({c:e[1],v:e[2],d:doreName(e[4])})).filter(x=>x.d));
+      const sc=x=>Math.abs(x.c-it.c)*100+(x.c<it.c?60-x.v+it.v1:x.c>it.c?x.v+(60-it.v1):Math.abs(x.v-it.v1));
+      const pick=l=>l.length?l.reduce((x,y)=>sc(y)<sc(x)?y:x).d:null;
+      a=pick(all.filter(x=>x.d.calm))||pick(all);
+      pool=[ART.panto,ART.heart,ART.crown,ART.pieta]}
+    if(!a)a=pool[r%pool.length];
+    if(a===lastArt&&pool.indexOf(a)>=0&&pool.length>1)a=pool[(r+1)%pool.length]
   }
   lastArt=a;return a;
 }
