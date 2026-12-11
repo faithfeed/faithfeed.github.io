@@ -253,7 +253,7 @@ function heb(c){if(c<=8||c>=148)return ""+c;if(c==9)return "9–10";if(c<=112)re
 function bn(bi){return BOOKS[bi][1]||BOOKS[bi][0]}
 function refOf(it){
   const [n]=BOOKS[it.b];const vv=it.v2>it.v1?it.v1+"–"+it.v2:it.v1;
-  if(n==="Psalms"){const h=heb(it.c);return {main:"Psalm "+it.c+":"+vv,sub:h!==String(it.c)?"Psalm "+h+" in most modern Bibles":""}}
+  if(n==="Psalms"){return {main:"Psalm "+it.c+":"+vv,sub:""}}
   return {main:bn(it.b)+" "+it.c+":"+vv,sub:modIdx(it.b)<0?"Only in Catholic Bibles":""};
 }
 function key(it){return it.b+"."+it.c+"."+it.v1+"."+it.v2}
@@ -449,7 +449,7 @@ async function setVer(el,ver){
   tx.innerHTML=r.vs.length>1?r.vs.map(x=>"<sup>"+x[0]+"</sup>"+esc(x[1])).join(" "):esc(words);
   const rf=el.querySelector(".ref");
   const drr=refOf(it);
-  rf.innerHTML="<b>"+esc(r.ref)+"</b>"+(ver==="dr"?(drr.sub?"<span>"+esc(drr.sub)+"</span>":""):(r.ref!==drr.main?"<span>"+esc(drr.main)+" in the Catholic version</span>":""));
+  rf.innerHTML="<b>"+esc(r.ref)+"</b>"+(ver==="dr"?(drr.sub?"<span>"+esc(drr.sub)+"</span>":""):"");
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".ver button");if(!b||b.disabled)return;e.stopPropagation();const c=b.closest(".card");if(c._v!==b.dataset.v)setVer(c,b.dataset.v)},true);
 
@@ -557,7 +557,7 @@ async function openChapter(card){
   const ch=BIBLE.books[it.b].c.find(x=>x[0]===it.c);
   const html=ch[2].map((t,i)=>{if(!t)return "";const v=ch[1]+i;const hl=v>=it.v1&&v<=it.v2;return "<p data-v='"+v+"'"+(hl?" class='hlp'":"")+"><sup>"+v+"</sup>"+(hl?"<mark>"+esc(t)+"</mark>":esc(t))+"</p>"}).join("");
   const m=BOOKS[it.b][1],hc=heb(it.c);
-  const sub=n==="Psalms"?(hc!==String(it.c)?"Douay-Rheims · Psalm "+hc+" in most modern Bibles":"Douay-Rheims"):(modIdx(it.b)<0?"Douay-Rheims · Only in Catholic Bibles":"Douay-Rheims");
+  const sub=(modIdx(it.b)<0?"Douay-Rheims · Only in Catholic Bibles":"Douay-Rheims");
   openSheet(title,sub,html);setCh({k:"d",bi:it.b,c:it.c});
   const h=$("shBody").querySelector(".hlp");if(h)$("shBody").scrollTop=h.offsetTop-$("shBody").offsetTop-40;
 }
