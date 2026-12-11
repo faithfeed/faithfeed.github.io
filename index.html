@@ -94,6 +94,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
 .ver button{min-height:36px;min-width:52px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute)}
 .ver button[aria-pressed=true]{background:var(--ink);color:#1a1510}
 .ver button:disabled{opacity:.35;cursor:default}
+.vtag{display:block;font-size:8.5px;font-weight:500;letter-spacing:.04em;line-height:1;margin-top:1px;opacity:.8}
+[data-v=dr],[data-wv=dr]{line-height:1.05}
 .vnote{margin-top:10px;font-size:13px;color:var(--mute)}
 .text.wait{opacity:.35;transition:opacity .2s}
 @media(max-width:600px){.body{padding:88px 70px 130px 24px}.ver{left:18px}}
@@ -334,7 +336,7 @@ function card(it,first){
    '<div class="cap" aria-hidden="true">'+L+'</div><div class="frame"></div>'+
    '<div class="body">'+(it.t?'<p class="story">'+esc(titleFor(it.t,DEFV))+'</p>':'')+'<p class="text" style="font-size:'+size(words.length)+'">'+body+'</p>'+
    '<div class="ref"><b>'+esc(r.main)+'</b>'+(r.sub?'<span>'+esc(r.sub)+'</span>':'')+'</div>'+(art?'<div class="credit">'+esc(art.name)+'</div>':'')+'</div>'+
-   '<div class="ver" role="group" aria-label="Translation"><button data-v="web" aria-pressed="false">WEB</button><button data-v="kjv" aria-pressed="false">KJV</button><button data-v="dr" aria-pressed="false">Douay</button></div>'+
+   '<div class="ver" role="group" aria-label="Translation"><button data-v="web" aria-pressed="false">WEB</button><button data-v="kjv" aria-pressed="false">KJV</button><button data-v="dr" aria-pressed="false" aria-label="DRB, Douay-Rheims, Catholic">DRB<small class="vtag">Catholic</small></button></div>'+
    '<div class="rail"><button class="act like'+(isSaved(it)?' on':'')+'" aria-label="Save" aria-pressed="'+isSaved(it)+'">'+HEART+'<span>Save</span></button>'+
    '<button class="act note" aria-label="Highlight or add a note">'+PEN+'<span>Note</span></button>'+
    '<button class="act listen" aria-label="Read aloud">'+SPEAK+'<span>Listen</span></button>'+
@@ -814,7 +816,7 @@ async function wordSearch(q,ver){
   const run=++wsRun,box=$("srRes");if(!box)return;
   if(q.length<2){srMsg("Type at least two letters.",true);return}
   const re=new RegExp("\\b"+escRe(q).replace(/\s+/g,"\\s+"),"i"),hits=[];
-  const vbtn=v=>"<button data-wv='"+v+"' aria-pressed='"+(v===ver)+"'>"+({web:"WEB",kjv:"KJV",dr:"Douay"})[v]+"</button>";
+  const vbtn=v=>"<button data-wv='"+v+"' aria-pressed='"+(v===ver)+"'>"+({web:"WEB",kjv:"KJV",dr:"DRB<small class='vtag'>Catholic</small>"})[v]+"</button>";
   const head=n=>"<div class='ws-head'><span>"+n+"</span><div class='seg'>"+["web","kjv","dr"].map(vbtn).join("")+"</div></div>";
   srMsg("");box.innerHTML=head("Searching "+VNAME[ver]+"…");box.dataset.q=q;
   const BK=$("srOut").querySelectorAll("[data-bk]");
