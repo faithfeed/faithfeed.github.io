@@ -549,7 +549,7 @@ document.addEventListener("click",async e=>{
 /* ---------- Explain: a short background note for each of the 1,000 curated cards ---------- */
 let EXPL=null,exLoading=null,CHX=null,chLoading=null;
 /* books that have a short explanation for every chapter (chapters.json), used on random cards */
-const CHB=new Set([48, 49, 50, 51]);
+const CHB=new Set([18, 48, 49, 50, 51]);
 function loadChapters(){if(CHX)return Promise.resolve(CHX);if(chLoading)return chLoading;chLoading=fetch("chapters.json").then(r=>{if(!r.ok)throw new Error("load");return r.json()}).then(d=>CHX=d);chLoading.catch(()=>{chLoading=null});return chLoading}
 function loadExplain(){if(EXPL)return Promise.resolve(EXPL);if(exLoading)return exLoading;
   exLoading=fetch("explain.json").then(r=>{if(!r.ok)throw new Error("load");return r.json()}).then(d=>EXPL=d);
@@ -558,7 +558,7 @@ const DRNAME={Zerubbabel:"Zorobabel",Nebuchadnezzar:"Nabuchodonosor",Habakkuk:"H
 function namesFor(t,ver){return t}
 async function openExplain(c){const it=c._it,i=exIdx(it);const r=refOf(it);
   if(i<0){if(!CHB.has(it.b))return;let t;try{t=(await loadChapters())[it.b+":"+it.c]}catch(e){toast("Connect to the internet to load this");return}
-    if(t)openSheet("About this chapter",r.main.replace(/:.*$/,""),'<p class="explain-p">'+esc(t)+'</p>');return}
+    if(t)openSheet("About this chapter",(c._r&&c._r.ref||r.main).replace(/:.*$/,""),'<p class="explain-p">'+esc(t)+'</p>');return}
   let txt;try{const d=await loadExplain();txt=d[i]}catch(e){toast("Connect to the internet to load this");return}
   if(!txt)return;
   openSheet("About this passage",r.main,'<p class="explain-p">'+esc(namesFor(txt,c._v))+'</p>')}
