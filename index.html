@@ -350,7 +350,7 @@ function card(it,first){
   const art=pickArt(it,h,words);if(art)el.classList.add("art");if(words.length>300)el.classList.add("long");
   el.innerHTML=(art?'<div class="bg" style="background:#0d0b09"></div><img class="art-img" alt="" src="'+art.src+'" style="object-position:'+art.pos+(art.drop?';top:'+art.drop+';-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%);mask-image:linear-gradient(180deg,transparent,#000 14%)':'')+'" loading="lazy" decoding="async"><div class="art-fade"></div>':'')+'<div class="bg"'+(art?' hidden':'')+' style="background:radial-gradient(ellipse 70% 55% at '+gx+'% '+gy+'%,rgba(240,200,120,.22),transparent 70%),radial-gradient(ellipse 90% 70% at 50% 120%,rgba(0,0,0,.55),transparent),linear-gradient(160deg,'+p[0]+','+p[1]+')"></div>'+
    '<div class="cap" aria-hidden="true">'+L+'</div><div class="frame"></div>'+
-   '<div class="body">'+(it.t?'<p class="story">'+esc(titleFor(it.t,DEFV))+'</p>':'')+'<p class="text" style="font-size:'+size(words.length)+'">'+body+'</p>'+
+   '<div class="body">'+(it.t?'<p class="story">'+esc(titleFor(it.t,CURV))+'</p>':'')+'<p class="text" style="font-size:'+size(words.length)+'">'+body+'</p>'+
    '<div class="ref"><b>'+esc(r.main)+'</b>'+(r.sub?'<span>'+esc(r.sub)+'</span>':'')+'</div>'+(art?'<div class="credit">'+esc(art.name)+'</div>':'')+'</div>'+
    '<div class="ver" role="group" aria-label="Translation"><button data-v="web" aria-pressed="false" aria-label="Modern, World English Bible">Modern</button><button data-v="kjv" aria-pressed="false">KJV</button><button data-v="dr" aria-pressed="false" aria-label="Catholic, Douay-Rheims">Catholic</button></div>'+
    '<div class="rail"><button class="act like'+(isSaved(it)?' on':'')+'" aria-label="Save" aria-pressed="'+isSaved(it)+'">'+HEART+'<span>Save</span></button>'+
@@ -361,13 +361,13 @@ function card(it,first){
    '<button class="act ctx" aria-label="Read the chapter">'+BOOK+'<span>Chapter</span></button>'+
    (exIdx(it)>=0?'<button class="act explain" aria-label="About this passage">'+INFO+'<span>Explain</span></button>':'')+'</div>'+
    (first?'<div class="hint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>Swipe up</div>':'');
-  el._it=it;el._v="dr";applyNote(el);setVer(el,DEFV);return el;
+  el._it=it;el._v="dr";applyNote(el);setVer(el,CURV);return el;
 }
 
 /* ---------- other translations: World English Bible and KJV, loaded on demand ---------- */
 const MOD=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Songs","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
 const VNAME={web:"World English Bible",kjv:"King James Version",dr:"Douay-Rheims"};
-const DEFV="web";
+const DEFV="web";let CURV=(()=>{const v=store.get("ff-ver","web");return ["web","kjv","dr"].includes(v)?v:"web"})();
 function modIdx(bi){const [n,m]=BOOKS[bi];if(n==="Esther")return 16;return MOD.indexOf(m||n)}
 function webFiles(mi){const f=MOD[mi].toLowerCase().replace(/\s+/g,"");const alt={psalms:["psalms","psalm"],songofsongs:["songofsolomon","songofsongs"],revelation:["revelation","revelations"]};return alt[f]||[f]}
 const WEB={},KJ={p:null},FAIL={};
@@ -468,7 +468,7 @@ async function setVer(el,ver){
   const drr=refOf(it);
   rf.innerHTML="<b>"+esc(r.ref)+"</b>"+(ver==="dr"?(drr.sub?"<span>"+esc(drr.sub)+"</span>":""):"");
 }
-document.addEventListener("click",e=>{const b=e.target.closest(".ver button");if(!b||b.disabled)return;e.stopPropagation();const c=b.closest(".card");if(c._v!==b.dataset.v)setVer(c,b.dataset.v)},true);
+document.addEventListener("click",e=>{const b=e.target.closest(".ver button");if(!b||b.disabled)return;e.stopPropagation();const c=b.closest(".card"),v=b.dataset.v;if(c._v!==v)setVer(c,v);if(CURV!==v){CURV=v;store.set("ff-ver",v);document.querySelectorAll(".card").forEach(x=>{if(x!==c&&x._v!==v)setVer(x,v)})}},true);
 
 const feeds={c:$("feed-c"),r:$("feed-r"),t:$("feed-t")};let mode="c";
 function fill(m,n){const f=feeds[m];for(let i=0;i<n;i++){const it=m==="c"?nextCurated():nextRandom();f.appendChild(card(it,f.children.length===0&&m==="c"))}
@@ -746,7 +746,7 @@ async function goVerse(t,c,v1,v2,ver){
   if(v2-v1>=10)return showChapter(t,c,[v1,v2]);
   let it=null;try{it=await itemFor(t,c,v1,v2)}catch(e){}
   if(!it){toast("Couldn't find "+tname(t)+" "+c+":"+v1);return false}
-  closeSheet();const el=insertCard(it);if(ver&&ver!==DEFV&&!FAIL[ver])setVer(el,ver);return true;
+  closeSheet();const el=insertCard(it);if(ver&&ver!==CURV&&!FAIL[ver])setVer(el,ver);return true;
 }
 async function runFind(q){
   if(!/\d/.test(q)){const ex=NAMES.find(x=>x[0]===norm(q));if(ex)return showChapters(ex[1]);return wordSearch(q.trim())}
@@ -929,7 +929,7 @@ function openNote(c,back){
   openSheet("Highlight and note",c._r?c._r.ref:refOf(c._it).main,
    "<div class='hl-row' role='group' aria-label='Highlight color'>"+sw.map(([k,l])=>"<button class='hl-sw' data-hl='"+k+"' aria-label='"+l+"' aria-pressed='"+((n.c||"")===k)+"' style='background:"+(k?HL[k]:"transparent")+"'>"+(k?"":"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M6 18L18 6'/></svg>")+"</button>").join("")+"</div>"+
    "<textarea id='nTx' placeholder='What does this verse say to you?' aria-label='Your note'>"+esc(n.n||"")+"</textarea>"+
-   "<button class='dl-save' id='nSave'>Save</button>"+(c.classList?"":"<button class='dl-save ghost' id='nShow'>Show this verse as a card</button>")+(NOTES[key(c._it)]?"<button class='linkbtn' id='nDel'>Remove highlight and note</button>":""));
+   "<button class='dl-save' id='nSave'>Save</button><button class='dl-save ghost newnote' id='jNew'>+ New journal note</button>"+(c.classList?"":"<button class='dl-save ghost' id='nShow'>Show this verse as a card</button>")+(NOTES[key(c._it)]?"<button class='linkbtn' id='nDel'>Remove highlight and note</button>":""));
   noteBack=back||null;
 }
 function refreshNotes(k){document.querySelectorAll(".card").forEach(c=>{if(key(c._it)===k)applyNote(c)})}
@@ -944,7 +944,7 @@ $("shBody").addEventListener("click",e=>{
 
 
 /* ---------- library: saved verses, notes and a journal ---------- */
-let libSeg="saved";
+let libSeg="saved",jFrom="lib";
 const fmtD=d=>{try{return new Date(d).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}catch(e){return ""}};
 function noteItem(k){const n=NOTES[k];if(n.it)return n.it;const s=saved.find(x=>x.k===k);return s?{b:s.b,c:s.c,v1:s.v1,v2:s.v2,t:s.t,vs:s.vs}:null}
 function notesHtml(){
@@ -952,7 +952,7 @@ function notesHtml(){
   for(const k in NOTES){const it=noteItem(k);if(it)list.push({d:NOTES[k].d||0,h:"<button class='saved-item' data-nk='"+esc(k)+"'>"+(NOTES[k].c?"<i class='dot' style='background:"+HL[NOTES[k].c]+"'></i>":"")+"<q>"+esc(it.vs.join(" "))+"</q><span>"+esc(NOTES[k].ref||refOf(it).main)+" · "+fmtD(NOTES[k].d)+"</span>"+(NOTES[k].n?"<em>"+esc(NOTES[k].n)+"</em>":"")+"</button>"})}
   for(const j of JOURNAL){const lines=j.text.split("\n").filter(x=>x.trim());list.push({d:j.d,h:"<button class='saved-item jn' data-jn='"+j.id+"'><b class='jt'>"+esc(lines[0]||"Untitled")+"</b>"+(lines.length>1?"<em>"+esc(lines.slice(1).join(" "))+"</em>":"")+"<span>Journal · "+fmtD(j.d)+"</span></button>"})}
   list.sort((a,b)=>b.d-a.d);
-  return "<button class='dl-save newnote' id='jNew'>+ New journal note</button>"+(list.length?list.map(x=>x.h).join(""):"<p class='empty'>No notes yet. Tap Note on any verse, tap a verse in a chapter, or start a journal note above.</p>");
+  return (list.length?list.map(x=>x.h).join(""):"<p class='empty'>No notes yet. Tap Note on any verse, tap a verse in a chapter, or start a journal note from the Note button on any card.</p>");
 }
 function openLibrary(seg){
   libSeg=seg||libSeg;
@@ -967,13 +967,13 @@ function openJournal(id){
 }
 $("shBody").addEventListener("click",e=>{
   const lb=e.target.closest("[data-lib]");if(lb){libSeg=lb.dataset.lib;$("shBody").querySelectorAll("[data-lib]").forEach(b=>b.setAttribute("aria-pressed",b===lb));$("libBody").innerHTML=libSeg==="saved"?savedHtml():notesHtml();return}
-  if(e.target.id==="jNew"){openJournal(null);return}
-  const jn=e.target.closest("[data-jn]");if(jn){openJournal(+jn.dataset.jn);return}
+  if(e.target.id==="jNew"){jFrom=noteEl&&noteEl.classList?"card":"lib";openJournal(null);return}
+  const jn=e.target.closest("[data-jn]");if(jn){jFrom="lib";openJournal(+jn.dataset.jn);return}
   const nk=e.target.closest("[data-nk]");if(nk){const k=nk.dataset.nk,it=noteItem(k);if(it)openNote({_it:it,_r:{ref:NOTES[k].ref||refOf(it).main}},()=>openLibrary("notes"));return}
   if(e.target.id==="jSave"){const t=$("jTx").value.trim(),id=+e.target.dataset.id;
     if(id){const j=JOURNAL.find(x=>x.id===id);if(j){if(t){j.text=t;j.d=Date.now()}else JOURNAL=JOURNAL.filter(x=>x.id!==id)}}
     else if(t)JOURNAL.unshift({id:Date.now(),text:t,d:Date.now()});
-    store.set("ff-journal",JOURNAL);toast(t?"Note saved":"Nothing to save");openLibrary("notes");return}
+    store.set("ff-journal",JOURNAL);toast(t?"Journal note saved":"Nothing to save");if(jFrom==="card")closeSheet();else openLibrary("notes");return}
   if(e.target.id==="jDel"){const id=+e.target.dataset.id;JOURNAL=JOURNAL.filter(x=>x.id!==id);store.set("ff-journal",JOURNAL);toast("Deleted");openLibrary("notes")}
 });
 
