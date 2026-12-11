@@ -371,6 +371,10 @@ const DEFV="web";let CURV=(()=>{const v=store.get("ff-ver","web");return ["web",
 function modIdx(bi){const [n,m]=BOOKS[bi];if(n==="Esther")return 16;return MOD.indexOf(m||n)}
 function webFiles(mi){const f=MOD[mi].toLowerCase().replace(/\s+/g,"");const alt={psalms:["psalms","psalm"],songofsongs:["songofsolomon","songofsongs"],revelation:["revelation","revelations"]};return alt[f]||[f]}
 const WEB={},KJ={p:null},FAIL={};
+/* print God's name as "the LORD", as most English Bibles do, instead of the WEB's "Yahweh" */
+function lordTx(t){return t.indexOf("Yah")<0?t:t.replace(/\bLord Yahweh\b/g,"Lord GOD").replace(/\bO (Yahweh|Yah)\b/g,"O LORD")
+  .replace(/(^|[.!?;]\s+|[“"‘'(]\s*)(Yahweh|Yah)\b/g,"$1The LORD").replace(/\b(Yahweh|Yah)\b/g,"the LORD")}
+function lordify(map){for(const ch of Object.values(map))for(const v in ch)if(typeof ch[v]==="string")ch[v]=lordTx(ch[v]);return map}
 function loadWEB(mi){
   if(WEB[mi])return WEB[mi];
   WEB[mi]=(async()=>{
@@ -382,7 +386,7 @@ function loadWEB(mi){
     for(const c of arr){if(typeof c.value!=="string"||!c.chapterNumber||!c.verseNumber)continue;const ch=map[c.chapterNumber]||(map[c.chapterNumber]={});ch[c.verseNumber]=(ch[c.verseNumber]||"")+c.value}
     for(const ch of Object.values(map))for(const v in ch)ch[v]=ch[v].replace(/\s+/g," ").trim();
     return map;
-  })();
+  })().then(lordify);
   WEB[mi].catch(()=>{delete WEB[mi]});return WEB[mi];
 }
 function loadKJV(){
