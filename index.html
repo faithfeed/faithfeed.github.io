@@ -553,7 +553,7 @@ document.addEventListener("click",async e=>{
 /* ---------- Explain: a short background note for each of the 1,000 curated cards ---------- */
 let EXPL=null,exLoading=null,CHX=null,chLoading=null;
 /* books that have a short explanation for every chapter (chapters.json), used on random cards */
-const CHB=new Set([18, 42, 43, 48, 49, 50, 51, 52]);
+const CHB=new Set([18, 42, 43, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]);
 function loadChapters(){if(CHX)return Promise.resolve(CHX);if(chLoading)return chLoading;chLoading=fetch("chapters.json").then(r=>{if(!r.ok)throw new Error("load");return r.json()}).then(d=>CHX=d);chLoading.catch(()=>{chLoading=null});return chLoading}
 function loadExplain(){if(EXPL)return Promise.resolve(EXPL);if(exLoading)return exLoading;
   exLoading=fetch("explain.json").then(r=>{if(!r.ok)throw new Error("load");return r.json()}).then(d=>EXPL=d);
