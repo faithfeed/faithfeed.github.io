@@ -253,6 +253,7 @@ function heb(c){if(c<=8||c>=148)return ""+c;if(c==9)return "9–10";if(c<=112)re
 function refOf(it){
   const [n,m]=BOOKS[it.b];const vv=it.v2>it.v1?it.v1+"–"+it.v2:it.v1;
   if(n==="Psalms"){const h=heb(it.c);return {main:"Psalm "+it.c+":"+vv,sub:h!==String(it.c)?"Psalm "+h+" in most modern Bibles":""}}
+  if(modIdx(it.b)<0)return {main:n+" "+it.c+":"+vv,sub:(m?m+" · ":"")+"Only in Catholic Bibles"};
   return {main:n+" "+it.c+":"+vv,sub:m?m+" in most modern Bibles":""};
 }
 function key(it){return it.b+"."+it.c+"."+it.v1+"."+it.v2}
@@ -556,7 +557,7 @@ async function openChapter(card){
   const ch=BIBLE.books[it.b].c.find(x=>x[0]===it.c);
   const html=ch[2].map((t,i)=>{if(!t)return "";const v=ch[1]+i;const hl=v>=it.v1&&v<=it.v2;return "<p data-v='"+v+"'"+(hl?" class='hlp'":"")+"><sup>"+v+"</sup>"+(hl?"<mark>"+esc(t)+"</mark>":esc(t))+"</p>"}).join("");
   const m=BOOKS[it.b][1],hc=heb(it.c);
-  const sub=n==="Psalms"?(hc!==String(it.c)?"Douay-Rheims · Psalm "+hc+" in most modern Bibles":"Douay-Rheims"):(m?"Douay-Rheims · "+m+" "+it.c+" in most modern Bibles":"Douay-Rheims");
+  const sub=n==="Psalms"?(hc!==String(it.c)?"Douay-Rheims · Psalm "+hc+" in most modern Bibles":"Douay-Rheims"):(modIdx(it.b)<0?"Douay-Rheims · Only in Catholic Bibles":m?"Douay-Rheims · "+m+" "+it.c+" in most modern Bibles":"Douay-Rheims");
   openSheet(title,sub,html);setCh({k:"d",bi:it.b,c:it.c});
   const h=$("shBody").querySelector(".hlp");if(h)$("shBody").scrollTop=h.offsetTop-$("shBody").offsetTop-40;
 }
