@@ -1,5 +1,5 @@
 // Faith Feed offline cache: keeps the app and anything you've viewed available without internet.
-const CACHE = "faith-feed-v19";
+const CACHE = "faith-feed-v20";
 const CORE = ["./", "index.html", "bible.json", "explain.json", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
