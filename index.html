@@ -250,11 +250,11 @@ let NOTES=store.get("ff-notes",{}),JOURNAL=store.get("ff-journal",[]),noteBack=n
 let BIBLE=null,loading=null,TOTAL=0;
 
 function heb(c){if(c<=8||c>=148)return ""+c;if(c==9)return "9–10";if(c<=112)return ""+(c+1);if(c==113)return "114–115";if(c<=115)return "116";if(c<=145)return ""+(c+1);return "147"}
+function bn(bi){return BOOKS[bi][1]||BOOKS[bi][0]}
 function refOf(it){
-  const [n,m]=BOOKS[it.b];const vv=it.v2>it.v1?it.v1+"–"+it.v2:it.v1;
+  const [n]=BOOKS[it.b];const vv=it.v2>it.v1?it.v1+"–"+it.v2:it.v1;
   if(n==="Psalms"){const h=heb(it.c);return {main:"Psalm "+it.c+":"+vv,sub:h!==String(it.c)?"Psalm "+h+" in most modern Bibles":""}}
-  if(modIdx(it.b)<0)return {main:n+" "+it.c+":"+vv,sub:(m?m+" · ":"")+"Only in Catholic Bibles"};
-  return {main:n+" "+it.c+":"+vv,sub:m?m+" in most modern Bibles":""};
+  return {main:bn(it.b)+" "+it.c+":"+vv,sub:modIdx(it.b)<0?"Only in Catholic Bibles":""};
 }
 function key(it){return it.b+"."+it.c+"."+it.v1+"."+it.v2}
 function isSaved(it){return saved.some(s=>s.k===key(it))}
@@ -423,7 +423,7 @@ async function textFor(it,ver){
 /* titles are written with Douay names; WEB and KJV show the modern spelling */
 const TNAME={"Elias":"Elijah","Eliseus":"Elisha","Jonas":"Jonah","Gedeon":"Gideon","Ezechias":"Hezekiah","Pharao":"Pharaoh","Miphiboseth":"Mephibosheth","Magdalen":"Magdalene","Booz":"Boaz","Hus":"Uz","Jabes":"Jabez","Saba":"Sheba","Mambre":"Mamre","Zacheus":"Zacchaeus","Bartimeus":"Bartimaeus","Noe":"Noah","Josue":"Joshua","Isaias":"Isaiah","Osee":"Hosea","Abram":"Abram","Jeremias":"Jeremiah","Nehemias":"Nehemiah","Josias":"Josiah","Josaphat":"Jehoshaphat","Juda":"Judah","Baldad":"Bildad","Sophar":"Zophar","Eliu":"Elihu","Sara":"Sarah","Esdras":"Ezra"};
 const TFULL={"Anna's prayer answered":"Hannah's prayer answered","Anna's song":"Hannah's song"};
-function titleFor(t,ver){if(ver==="dr"||!t)return t;if(TFULL[t])return TFULL[t];return t.replace(/\b([A-Z][a-z]+)('s)?\b/g,(m,w,s)=>TNAME[w]?TNAME[w]+(s||""):m)}
+function titleFor(t,ver){if(!t)return t;if(TFULL[t])return TFULL[t];return t.replace(/\b([A-Z][a-z]+)('s)?\b/g,(m,w,s)=>TNAME[w]?TNAME[w]+(s||""):m)}
 async function setVer(el,ver){
   const it=el._it,tx=el.querySelector(".text"),btns=el.querySelectorAll(".ver button");
   const mi=modIdx(it.b);
@@ -438,7 +438,7 @@ async function setVer(el,ver){
   if(!r){
     if(ver==="dr")return;
     const b=el.querySelector('.ver button[data-v="'+ver+'"]');if(b)b.disabled=true;
-    if(failed&&!FAIL[ver]){FAIL[ver]=true;toast(VNAME[ver]+" couldn't load, showing Douay-Rheims")}
+    if(failed&&!FAIL[ver]){FAIL[ver]=true;toast(VNAME[ver]+" couldn't load, showing the Catholic version")}
     return setVer(el,"dr");
   }
   el._r=r;
@@ -449,7 +449,7 @@ async function setVer(el,ver){
   tx.innerHTML=r.vs.length>1?r.vs.map(x=>"<sup>"+x[0]+"</sup>"+esc(x[1])).join(" "):esc(words);
   const rf=el.querySelector(".ref");
   const drr=refOf(it);
-  rf.innerHTML="<b>"+esc(r.ref)+"</b>"+(ver==="dr"?(drr.sub?"<span>"+esc(drr.sub)+"</span>":""):(r.ref!==drr.main?"<span>"+esc(drr.main)+" in the Douay-Rheims</span>":""));
+  rf.innerHTML="<b>"+esc(r.ref)+"</b>"+(ver==="dr"?(drr.sub?"<span>"+esc(drr.sub)+"</span>":""):(r.ref!==drr.main?"<span>"+esc(drr.main)+" in the Catholic version</span>":""));
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".ver button");if(!b||b.disabled)return;e.stopPropagation();const c=b.closest(".card");if(c._v!==b.dataset.v)setVer(c,b.dataset.v)},true);
 
@@ -552,12 +552,12 @@ async function openChapter(card){
     const h=$("shBody").querySelector(".hlp");if(h)$("shBody").scrollTop=h.offsetTop-$("shBody").offsetTop-40;
     return;
   }
-  const title=(n==="Psalms"?"Psalm ":n+" ")+it.c;
+  const title=(n==="Psalms"?"Psalm ":bn(it.b)+" ")+it.c;
   if(!BIBLE){openSheet(title,"","<p class='empty'>Opening the chapter…</p>");try{await loadBible()}catch(e){$("shBody").innerHTML="<p class='empty'>Couldn't open the full Bible right now.</p>";return}}
   const ch=BIBLE.books[it.b].c.find(x=>x[0]===it.c);
   const html=ch[2].map((t,i)=>{if(!t)return "";const v=ch[1]+i;const hl=v>=it.v1&&v<=it.v2;return "<p data-v='"+v+"'"+(hl?" class='hlp'":"")+"><sup>"+v+"</sup>"+(hl?"<mark>"+esc(t)+"</mark>":esc(t))+"</p>"}).join("");
   const m=BOOKS[it.b][1],hc=heb(it.c);
-  const sub=n==="Psalms"?(hc!==String(it.c)?"Douay-Rheims · Psalm "+hc+" in most modern Bibles":"Douay-Rheims"):(modIdx(it.b)<0?"Douay-Rheims · Only in Catholic Bibles":m?"Douay-Rheims · "+m+" "+it.c+" in most modern Bibles":"Douay-Rheims");
+  const sub=n==="Psalms"?(hc!==String(it.c)?"Douay-Rheims · Psalm "+hc+" in most modern Bibles":"Douay-Rheims"):(modIdx(it.b)<0?"Douay-Rheims · Only in Catholic Bibles":"Douay-Rheims");
   openSheet(title,sub,html);setCh({k:"d",bi:it.b,c:it.c});
   const h=$("shBody").querySelector(".hlp");if(h)$("shBody").scrollTop=h.offsetTop-$("shBody").offsetTop-40;
 }
@@ -649,7 +649,7 @@ BOOKS.forEach((b,bi)=>{if(/\(/.test(b[0]))return;const mi=modIdx(bi);addName(b[0
 const ALIAS={mt:"Matthew",matt:"Matthew",mk:"Mark",mrk:"Mark",lk:"Luke",jn:"John",jhn:"John",gn:"Genesis",ex:"Exodus",lv:"Leviticus",nm:"Numbers",dt:"Deuteronomy",jdg:"Judges",jb:"Job",ps:"Psalms",psa:"Psalms",pss:"Psalms",psalm:"Psalms",prv:"Proverbs",qoh:"Ecclesiastes",qoheleth:"Ecclesiastes",sos:"Song of Songs",ss:"Song of Songs","song of solomon":"Song of Songs",canticles:"Song of Songs",ez:"Ezekiel",ezk:"Ezekiel",dn:"Daniel",jl:"Joel",jnh:"Jonah",hb:"Habakkuk",zp:"Zephaniah",hg:"Haggai",zc:"Zechariah",rm:"Romans",php:"Philippians",phm:"Philemon",phlm:"Philemon",jas:"James",jm:"James",rv:"Revelation",rev:"Revelation",revelations:"Revelation",apoc:"Revelation",sir:"Sirach",ecclus:"Sirach",wis:"Wisdom","wisdom of solomon":"Wisdom",tob:"Tobit",jdt:"Judith","1 macc":"1 Maccabees","2 macc":"2 Maccabees","1 mac":"1 Maccabees","2 mac":"2 Maccabees","1 kgs":"1 Kings","2 kgs":"2 Kings","1 sm":"1 Samuel","2 sm":"2 Samuel"};
 for(const a in ALIAS){const e=NAMES.find(x=>x[0]===norm(ALIAS[a]));if(e)addName(a,e[1])}
 function findBook(s){const k=norm(s);if(!k)return null;const ex=NAMES.find(x=>x[0]===k);if(ex)return ex[1];if(k.length<2)return null;const pre=NAMES.find(x=>x[0].startsWith(k));return pre?pre[1]:null}
-function tname(t){return t.mi>=0&&!t.dr?MOD[t.mi]:(BOOKS[t.bi][1]&&modIdx(t.bi)<0?BOOKS[t.bi][1]:BOOKS[t.bi][0])}
+function tname(t){return t.mi>=0&&!t.dr?MOD[t.mi]:bn(t.bi)}
 function parseRef(q){
   q=String(q).replace(/[–—]/g,"-").replace(/\s+/g," ").trim();
   const m=q.match(/^((?:[1-3]|iii|ii|i)\s*)?([a-z][a-z .']*?)\.?\s*(?:(\d+)(?:\s*[:.,\s]\s*(\d+)(?:\s*-\s*(\d+)(?:\s*:\s*(\d+))?)?)?)?\s*$/i);
@@ -833,7 +833,7 @@ async function wordSearch(q,ver){
   if(run!==wsRun||!$("srRes"))return;
   hits.sort((a,b)=>a.o-b.o);
   const g=new RegExp("("+re.source+")","gi"),max=200;
-  const lab=h=>h.k==="m"?(MOD[h.mi]==="Psalms"?"Psalm":MOD[h.mi])+" "+h.c+":"+h.v:(BOOKS[h.bi][0]==="Psalms"?"Psalm":BOOKS[h.bi][0])+" "+h.c+":"+h.v;
+  const lab=h=>h.k==="m"?(MOD[h.mi]==="Psalms"?"Psalm":MOD[h.mi])+" "+h.c+":"+h.v:(BOOKS[h.bi][0]==="Psalms"?"Psalm":bn(h.bi))+" "+h.c+":"+h.v;
   wsHits=hits;
   box.innerHTML=head(hits.length?(hits.length>max?"First "+max+" of "+hits.length.toLocaleString():hits.length.toLocaleString())+" verse"+(hits.length===1?"":"s")+" with “"+esc(q)+"”":"No verses with “"+esc(q)+"” in the "+VNAME[ver])+
     hits.slice(0,max).map((h,i)=>"<button class='saved-item' data-wh='"+i+"'><q>"+esc(h.t).replace(g,"<mark>$1</mark>")+"</q><span>"+esc(lab(h))+"</span></button>").join("");
@@ -977,7 +977,7 @@ async function noteFromChapter(ctx,v){
   let it=null,ref="";
   const back=ctx.k==="m"?()=>showChapter(ctx.t,ctx.c,[v,v]):()=>showChapter({mi:modIdx(ctx.bi),bi:ctx.bi,dr:true},ctx.c,[v,v]);
   if(ctx.k==="m"){try{it=await itemFor(ctx.t,ctx.c,v,v)}catch(e){}ref=(MOD[ctx.t.mi]==="Psalms"?"Psalm":MOD[ctx.t.mi])+" "+ctx.c+":"+v}
-  else{it=drItem(ctx.bi,ctx.c,v,v);ref=(BOOKS[ctx.bi][0]==="Psalms"?"Psalm":BOOKS[ctx.bi][0])+" "+ctx.c+":"+v}
+  else{it=drItem(ctx.bi,ctx.c,v,v);ref=(BOOKS[ctx.bi][0]==="Psalms"?"Psalm":bn(ctx.bi))+" "+ctx.c+":"+v}
   if(!it){toast("Couldn't open that verse");return}
   openNote({_it:it,_r:{ref}},back);
 }
