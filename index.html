@@ -42,7 +42,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
 .bellbtn{right:auto;left:max(10px,env(safe-area-inset-left))}
 .setbtn{right:auto;left:max(6px,env(safe-area-inset-left))}
 .savedbtn[hidden]{display:none}
-.tipbtn{right:auto;left:calc(max(6px,env(safe-area-inset-left)) + 40px)}
+.tipbtn{right:auto;left:calc(max(6px,env(safe-area-inset-left)) + 40px)}#openTip{color:var(--gold);flex-direction:column;gap:1px;height:48px;top:calc(env(safe-area-inset-top) + 8px)}#openTip svg{width:22px;height:22px;filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 1px 6px rgba(0,0,0,.7))}#openTip span{font:600 10px/1 Figtree,sans-serif;letter-spacing:.02em;text-shadow:0 0 2px #000,0 1px 4px rgba(0,0,0,.8)}
 .findbtn{right:calc(max(6px,env(safe-area-inset-right)) + 40px)}
 #openSaved{right:max(6px,env(safe-area-inset-right))}
 .savedbtn{width:40px}
@@ -58,7 +58,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-rad
   </div>
   <button class="savedbtn bellbtn" id="openDaily" hidden aria-label="Daily verse reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
   <button class="savedbtn setbtn" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
-  <button class="savedbtn tipbtn" id="openTip" aria-label="Support Faith Feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.8S8.6 8.8 8.6 6.6A1.8 1.8 0 0 1 12 5.7a1.8 1.8 0 0 1 3.4.9c0 2.2-3.4 4.2-3.4 4.2z"/><path d="M2.5 14.5H6l3-1.3h3.6a1.5 1.5 0 0 1 0 3H9.8"/><path d="M6 20h7.4l6.2-4.1a1.5 1.5 0 0 0-1.7-2.5l-4.4 2.8"/><path d="M2.5 20H6v-5.5"/></svg></button>
+  <button class="savedbtn tipbtn" id="openTip" aria-label="Support Faith Feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.8S8.6 8.8 8.6 6.6A1.8 1.8 0 0 1 12 5.7a1.8 1.8 0 0 1 3.4.9c0 2.2-3.4 4.2-3.4 4.2z"/><path d="M2.5 14.5H6l3-1.3h3.6a1.5 1.5 0 0 1 0 3H9.8"/><path d="M6 20h7.4l6.2-4.1a1.5 1.5 0 0 0-1.7-2.5l-4.4 2.8"/><path d="M2.5 20H6v-5.5"/></svg><span>Support</span></button>
   <button class="savedbtn findbtn" id="openFind" aria-label="Find a verse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   <button class="savedbtn" id="openSaved" aria-label="Library: saved verses and notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg></button>
 </header>
