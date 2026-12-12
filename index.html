@@ -1065,10 +1065,7 @@ function tipHtml(){
   "<div class='tipgrid'>"+TIPS.map(t=>"<button data-tip='"+t.id+"'>$"+t.n.toLocaleString("en-US")+"</button>").join("")+"</div>"+
   "<p class='sr-msg' id='tipNote'>"+(isNative()?"Tips are a gift. They don't unlock anything.":"Tips work in the Faith Feed iPhone app from the App Store.")+"</p>"+
   "<div class='set-h' style='margin-top:28px'>Who made Faith Feed</div>"+
-  "<p class='tip-p'>Faith Feed was made by a board director of Iron Forge Ministries Inc., a nonprofit ministry serving the homeless community in Jacksonville, Florida.</p>"+
-  "<div class='set-h'>What Iron Forge does</div>"+
-  "<ul class='tip-list'><li>Preaches the gospel and baptizes new believers</li><li>Hands out food and clothing</li><li>Gives free haircuts</li><li>Helps people find jobs</li><li>Prays with everyone the team meets</li></ul>"+
-  "<p class='tip-p'>Every Monday night the team goes out to shelters and bus stops around Jacksonville. Its mission comes from Matthew 28:19: <i>Go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit.</i></p>"}
+  "<p class='tip-p'>Faith Feed was made by a board director of Iron Forge Ministries Inc., a nonprofit ministry serving the homeless community in Jacksonville, Florida.</p>"}
 $("shBody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-tip]");if(!b)return;
   if(!isNative()){toast("Tips work in the Faith Feed iPhone app");return}
