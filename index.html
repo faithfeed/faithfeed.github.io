@@ -261,6 +261,16 @@ function refOf(it){
 }
 function key(it){return it.b+"."+it.c+"."+it.v1+"."+it.v2}
 function isSaved(it){return saved.some(s=>s.k===key(it))}
+// Apple's own review popup, only for people who clearly enjoy the app:
+// 3+ different days of use and 3+ saved verses, then at most once every 4 months (Apple also caps it at 3 a year).
+(function(){const d=new Date().toISOString().slice(0,10),days=store.get("ff-days",[]);if(!days.includes(d)){days.push(d);store.set("ff-days",days.slice(-30))}})();
+function maybeAskReview(){
+  try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.InAppReview;if(!P||!isNative())return;
+    const last=store.get("ff-review-at",0),days=store.get("ff-days",[]).length;
+    if(saved.length<3||days<3||Date.now()-last<120*864e5)return;
+    store.set("ff-review-at",Date.now());setTimeout(()=>{P.requestReview().catch(()=>{})},1800);
+  }catch(e){}
+}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 
 function curItem(i){const x=CUR[i];return {b:x[0],c:x[1],v1:x[2],v2:x[2]+x[4].length-1,t:x[3],vs:x[4]}}
@@ -534,7 +544,7 @@ function toggleSave(el,force){
   if(on)saved=saved.filter(s=>s.k!==k);else saved.unshift({k,b:it.b,c:it.c,v1:it.v1,v2:it.v2,t:it.t,vs:it.vs});
   store.set("dr-saved",saved);
   document.querySelectorAll(".card").forEach(c=>{if(key(c._it)===k){const b=c.querySelector(".like");b.classList.toggle("on",!on);b.setAttribute("aria-pressed",!on)}});
-  toast(on?"Removed from saved":"Saved");
+  toast(on?"Removed from saved":"Saved"); if(!on)maybeAskReview();
 }
 let lastTap=0;
 document.addEventListener("click",async e=>{
