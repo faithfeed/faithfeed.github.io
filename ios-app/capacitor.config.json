@@ -1,0 +1,11 @@
+{
+  "appId": "com.faithfeed.app",
+  "appName": "Faith Feed",
+  "webDir": "www",
+  "backgroundColor": "#0d0b09",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0d0b09",
+    "scheme": "Faith Feed"
+  }
+}
