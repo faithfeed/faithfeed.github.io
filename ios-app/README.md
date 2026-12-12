@@ -6,10 +6,9 @@ The app is built and uploaded to Apple by GitHub (Actions tab, "Build iPhone app
 
 ## One-time setup
 
-1. **Apple Team ID:** developer.apple.com > Account > Membership details > Team ID.
+1. **Apple Team ID:** CY5H7ZU6KM (already written into the build, nothing to do).
 2. **App Store Connect API key:** appstoreconnect.apple.com > Users and Access > Integrations > App Store Connect API > Team Keys > "+". Give it **Admin** access (needed so GitHub can create the signing certificate). Download the .p8 file (Apple only lets you download it once). Note the Key ID and the Issuer ID shown above the list.
-3. **GitHub secrets:** github.com/faithfeed/faithfeed.github.io > Settings > Secrets and variables > Actions > New repository secret. Add four:
-   - `APPLE_TEAM_ID`
+3. **GitHub secrets:** github.com/faithfeed/faithfeed.github.io > Settings > Secrets and variables > Actions > New repository secret. Add three:
    - `ASC_KEY_ID`
    - `ASC_ISSUER_ID`
    - `ASC_KEY_P8` (open the .p8 file in a text editor and paste everything, including the BEGIN and END lines)

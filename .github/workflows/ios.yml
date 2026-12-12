@@ -21,7 +21,7 @@ jobs:
       run:
         working-directory: ios-app
     env:
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID || 'CY5H7ZU6KM' }}
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       BUILD_NUMBER: ${{ github.run_number }}
