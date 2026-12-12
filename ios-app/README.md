@@ -20,6 +20,6 @@ Actions tab > "Build iPhone app" > Run workflow. It takes about 15 to 25 minutes
 
 Create these as **Consumable** in-app purchases in App Store Connect (app page > Monetization > In-App Purchases). The Product IDs must match exactly:
 
-faithfeed.tip.1, faithfeed.tip.3, faithfeed.tip.5, faithfeed.tip.10, faithfeed.tip.20, faithfeed.tip.30, faithfeed.tip.40, faithfeed.tip.50, faithfeed.tip.100, faithfeed.tip.500, faithfeed.tip.1000
+faithfeed.tip.1, faithfeed.tip.5, faithfeed.tip.10, faithfeed.tip.25, faithfeed.tip.100, faithfeed.tip.500
 
 Tips only work after the Paid Apps Agreement, banking and tax forms are done (Business section of App Store Connect).

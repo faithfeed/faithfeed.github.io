@@ -1051,7 +1051,7 @@ $("shBody").addEventListener("click",e=>{const b=e.target.closest("#thSeg [data-
 
 /* Support Faith Feed: Apple In-App Purchase tips (consumables). Needs cordova-plugin-purchase in the iPhone build.
    Create these product IDs in App Store Connect as Consumable In-App Purchases at the matching prices. */
-const TIPS=[1,3,5,10,20,30,40,50,100,500,1000].map(n=>({n,id:"faithfeed.tip."+n}));
+const TIPS=[1,5,10,25,100,500].map(n=>({n,id:"faithfeed.tip."+n}));
 let tipReady=false;
 async function tipInit(){
   if(tipReady||!isNative()||!window.CdvPurchase)return tipReady;
