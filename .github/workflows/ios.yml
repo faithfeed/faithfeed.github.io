@@ -22,8 +22,8 @@ jobs:
         working-directory: ios-app
     env:
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID || 'CY5H7ZU6KM' }}
-      KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID || 'KR65D74JFP' }}
+      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '951e8d31-4363-4452-8abd-f01cc8fd7655' }}
       BUILD_NUMBER: ${{ github.run_number }}
       KEY_P8: ${{ secrets.ASC_KEY_P8 }}
     steps:
