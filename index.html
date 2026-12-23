@@ -1112,6 +1112,11 @@ $("shBody").addEventListener("click",async e=>{
     const err=await C.store.order(o);if(err&&err.code!==C.ErrorCode.PAYMENT_CANCELLED)toast("The tip didn't go through")}catch(x){toast("The tip didn't go through")}
 });
 $("openTip").addEventListener("click",()=>{openSheet("Support Faith Feed","",tipHtml());tipInit()});
+/* a card picture that fails to load (weak signal, interrupted download): try again, then hide it instead of showing a broken-image box */
+document.addEventListener("error",e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!im.classList.contains("art-img"))return;
+  const n=+(im.dataset.retry||0);
+  if(n<2){im.dataset.retry=n+1;const base=im.getAttribute("src").split("?")[0];setTimeout(()=>{im.src=base+"?r="+Date.now()},800*(n+1))}
+  else im.style.visibility="hidden"},true);
 /* home-screen app: keep what you've viewed for offline use (works when hosted on your own site) */
 try{if("serviceWorker" in navigator&&window.top===window&&!isNative()&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 if(store.get("dr-mode","c")==="r")setMode("r");
